@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tool_calls 恒为 0：一个 chat template 引发的「模型能力」误判</title>
+    <style>
+:root{--primary-color:#2c3e50;--secondary-color:#3498db;--accent-color:#e74c3c;--light-color:#f9f9f9;--dark-color:#333;--gray-color:#7f8c8d;--border-radius:8px;--transition:all .3s ease}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Georgia',serif;line-height:1.8;color:var(--dark-color);background-color:var(--light-color)}
+.container{max-width:900px;margin:0 auto;padding:40px 20px}
+header{background-color:var(--primary-color);color:#fff;padding:56px 0;text-align:center}
+h1{font-size:2.2rem;margin-bottom:16px;font-weight:700;line-height:1.4}
+.subtitle,.series{font-size:1rem;color:rgba(255,255,255,.88)}
+.series{display:inline-block;margin-bottom:14px;padding:5px 14px;border:1px solid rgba(255,255,255,.4);border-radius:20px;font-size:.85rem}
+.meta{font-size:.85rem;color:rgba(255,255,255,.7);margin-top:12px}
+article{background:#fff;border-radius:var(--border-radius);box-shadow:0 5px 15px rgba(0,0,0,.05);padding:44px;margin-top:-40px;position:relative;z-index:1}
+article>p.intro{font-size:1.08rem;color:#34495e;background:#f4f9fd;border-left:4px solid var(--secondary-color);padding:18px 22px;border-radius:0 6px 6px 0;margin:0 0 34px}
+h2{font-size:1.65rem;color:var(--primary-color);margin-top:44px;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--secondary-color)}
+h3{font-size:1.25rem;color:var(--primary-color);margin-top:30px;margin-bottom:12px}
+p{margin-bottom:16px}
+ul,ol{margin:0 0 18px 26px}
+li{margin-bottom:8px}
+strong{color:var(--primary-color)}
+code{background:#f1f3f5;color:#c0392b;padding:2px 6px;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:.9em}
+pre{background:#2c3e50;color:#ecf0f1;padding:20px;border-radius:6px;overflow-x:auto;margin:18px 0 24px;font-family:Consolas,Monaco,monospace;font-size:.88rem;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+table{width:100%;border-collapse:collapse;margin:18px 0 26px;font-size:.94rem}
+th,td{border:1px solid #dfe6e9;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#eaf2f8;color:var(--primary-color);font-weight:700}
+tr:nth-child(even) td{background:#fafbfc}
+p.note{background:#fff8e1;border-left:4px solid #f39c12;padding:14px 18px;border-radius:0 6px 6px 0;color:#5d4c20;margin:20px 0}
+.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0 30px}
+.video-grid.one{grid-template-columns:1fr}
+.video-grid figure{margin:0;background:#fafbfc;border:1px solid #e8ecef;border-radius:8px;padding:12px}
+.video-grid video{width:100%;display:block;border-radius:5px;background:#000}
+.video-grid figcaption{font-size:.88rem;color:var(--gray-color);margin-top:10px;line-height:1.6}
+.tags{margin-top:8px}
+.tag{display:inline-block;background:#e3f2fd;color:#1976d2;padding:4px 12px;border-radius:12px;font-size:.78rem;margin-right:8px}
+.back-link{display:inline-block;margin-top:40px;padding:10px 20px;background-color:var(--secondary-color);color:#fff;text-decoration:none;border-radius:4px;transition:var(--transition)}
+.back-link:hover{background-color:var(--primary-color)}
+footer{text-align:center;color:var(--gray-color);padding:30px 20px;font-size:.85rem}
+@media(max-width:700px){.video-grid{grid-template-columns:1fr}article{padding:26px 20px}h1{font-size:1.7rem}}
+</style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="series">系列一 · VLA 评测踩坑实录（3/3）</div>
+            <h1>tool_calls 恒为 0：一个 chat template 引发的「模型能力」误判</h1>
+            <div class="subtitle">Liang Zhang · Data Simulation Platform</div>
+            <div class="meta">2026-11-28</div>
+            <div class="tags"><span class="tag">工具调用</span><span class="tag">Qwen2.5-VL</span><span class="tag">vLLM</span><span class="tag">工程排障</span></div>
+        </div>
+    </header>
+    <div class="container">
+        <article>
+            <p class="intro">模型明明能看懂任务、能规划步骤，却一次工具调用都没有。排查到最后，问题不在权重、不在提示词，而在 tokenizer_config.json 里一个 1017 字符的模板。</p>
+            
+<h2>1. 现象：tool_calls 恒为 0</h2>
+<p>把 Qwen2.5-VL-32B-Instruct 接成 RPent 的 planner，每次 episode 都能看到模型输出完整的思考过程，甚至写出看起来像工具调用的 markdown 文本：</p>
+<pre>I should call measure_depth at the center of the image:
+`measure_depth([256, 256])`</pre>
+<p>但 harness 侧 <code>tool_calls</code> 字段恒为 0，一个 primitive 都没被真正调用。第一反应是模型能力不行——32B 量化后退化？提示词写得不够明确？都不是。</p>
+
+<h2>2. 根因：官方模板里没有 tools 段</h2>
+<p>打开模型目录的 <code>tokenizer_config.json</code>，Qwen2.5-VL-Instruct 的 chat template 只有 1017 个字符，<strong>完全没有 tools 段</strong>。对比之下，Qwen3-VL 的内置模板原生支持工具调用。</p>
+<p>结果就是：你在请求里传了 <code>tools=[...]</code>，vLLM 也按 OpenAI 协议接收了，但渲染 prompt 时 tokenizer 直接把 tools 丢掉了。模型看到的输入里根本不知道有工具这个选项——它写出 markdown 格式的「伪调用」，是在用自己训练里学到的格式去模仿，而不是在响应结构化工具定义。</p>
+<p class="note">这类 bug 的危险之处在于：从外部指标看，它和「模型不会用工具」完全一样。如果不看原始 prompt，很容易得出错误的能力结论。</p>
+
+<h2>3. 修复：把视觉模板和 hermes 模板合成</h2>
+<p>做法是把 Qwen2.5-VL 官方的视觉渲染逻辑（图片 token、特殊标记）与 hermes 风格的工具调用段拼成一个模板，写回 <code>tokenizer_config.json</code>：</p>
+<pre>模型目录：~/models/Qwen2.5-VL-32B-Instruct/
+原版备份：tokenizer_config-original.json  (= .bak-notool)
+修改版：  tokenizer_config-patched.json
+生成脚本：code/scripts/fix_32b_template2.py
+验证脚本：code/scripts/test_toolcall.py</pre>
+<p>注意第一版 <code>fix_32b_template.py</code> 已废弃，要用第二版的 hermes 合并模板。改完务必跑 <code>test_toolcall.py</code> 验证 <code>tool_calls</code> 非零，别只看模型输出文本。</p>
+
+<h2>4. vLLM 启动参数：少一个都不行</h2>
+<pre>--enable-auto-tool-choice
+--tool-call-parser hermes
+--quantization fp8 --kv-cache-dtype fp8
+--max-model-len 32768 --gpu-memory-utilization 0.97
+--max-num-batched-tokens 4096
+--limit-mm-per-prompt '{"image":32}'</pre>
+<p>planner 侧对应 <code>--max-tokens 4096</code>。这里的坑是：如果只改了 tokenizer 模板、没加 <code>--tool-call-parser hermes</code>，vLLM 不会解析模型输出的工具调用标记，<code>tool_calls</code> 仍然是 0。两边必须同时对齐。</p>
+
+<h2>5. 显存账：32B FP8 单卡到底够不够</h2>
+<p>权重约 33G，一张 L20 48G 剩 15G 左右。实测在以下配置下 KV 池约 4.2G（34,432 tokens）可用：</p>
+<pre>--quantization fp8 --kv-cache-dtype fp8
+--max-model-len 32768 --gpu-memory-utilization 0.97
+--max-num-seqs 4 --max-num-batched-tokens 8192</pre>
+<p>原精度 BF16 双卡 TP 方案看似可行，但与 RPent 的 env / Pi0.5 / SAM3 三个服务抢显存，无法共存。最终方案是 32B FP8 和 8B 分两阶段跑，各自独占一张卡。</p>
+
+<h2>6. 一条通用的排障顺序</h2>
+<p>下次再遇到「模型不用工具」，按这个顺序查，不要一上来就怀疑模型：</p>
+<ol>
+<li><strong>看原始 prompt</strong>：tools 定义有没有真的进了渲染后的字符串？</li>
+<li><strong>看 tokenizer 模板</strong>：chat template 里有没有 tools 段？</li>
+<li><strong>看 vLLM 参数</strong>：<code>--tool-call-parser</code> 和模板格式是否匹配？</li>
+<li><strong>看输出解析</strong>：<code>tool_calls</code> 是结构化字段还是被当文本返回了？</li>
+<li><strong>最后才看模型能力</strong>：换一个小任务、短上下文做 sanity check。</li>
+</ol>
+<p>这次的教训很直接：<strong>在 VLA 系统里，很多看起来像「智能不足」的现象，其实是接口契约没对齐。</strong>把模板、参数、解析器当成一等公民来测，能省掉大量对模型能力的错误归因。</p>
+
+            <a href="../index.html" class="back-link">返回主页 / Back to Home</a>
+        </article>
+    </div>
+    <footer>© 2026 Liang Zhang · 实验记录仅代表本轮实测结果</footer>
+</body>
+</html>

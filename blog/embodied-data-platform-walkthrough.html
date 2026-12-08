@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>具身仿真评测平台逐功能实测：8 个模块、18 个页面、119 条 API</title>
+    <style>
+:root{--primary-color:#2c3e50;--secondary-color:#3498db;--accent-color:#e74c3c;--light-color:#f9f9f9;--dark-color:#333;--gray-color:#7f8c8d;--border-radius:8px;--transition:all .3s ease}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Georgia',serif;line-height:1.8;color:var(--dark-color);background-color:var(--light-color)}
+.container{max-width:900px;margin:0 auto;padding:40px 20px}
+header{background-color:var(--primary-color);color:#fff;padding:56px 0;text-align:center}
+h1{font-size:2.2rem;margin-bottom:16px;font-weight:700;line-height:1.4}
+.subtitle,.series{font-size:1rem;color:rgba(255,255,255,.88)}
+.series{display:inline-block;margin-bottom:14px;padding:5px 14px;border:1px solid rgba(255,255,255,.4);border-radius:20px;font-size:.85rem}
+.meta{font-size:.85rem;color:rgba(255,255,255,.7);margin-top:12px}
+article{background:#fff;border-radius:var(--border-radius);box-shadow:0 5px 15px rgba(0,0,0,.05);padding:44px;margin-top:-40px;position:relative;z-index:1}
+article>p.intro{font-size:1.08rem;color:#34495e;background:#f4f9fd;border-left:4px solid var(--secondary-color);padding:18px 22px;border-radius:0 6px 6px 0;margin:0 0 34px}
+h2{font-size:1.65rem;color:var(--primary-color);margin-top:44px;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--secondary-color)}
+h3{font-size:1.25rem;color:var(--primary-color);margin-top:30px;margin-bottom:12px}
+p{margin-bottom:16px}
+ul,ol{margin:0 0 18px 26px}
+li{margin-bottom:8px}
+strong{color:var(--primary-color)}
+code{background:#f1f3f5;color:#c0392b;padding:2px 6px;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:.9em}
+pre{background:#2c3e50;color:#ecf0f1;padding:20px;border-radius:6px;overflow-x:auto;margin:18px 0 24px;font-family:Consolas,Monaco,monospace;font-size:.88rem;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+table{width:100%;border-collapse:collapse;margin:18px 0 26px;font-size:.94rem}
+th,td{border:1px solid #dfe6e9;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#eaf2f8;color:var(--primary-color);font-weight:700}
+tr:nth-child(even) td{background:#fafbfc}
+p.note{background:#fff8e1;border-left:4px solid #f39c12;padding:14px 18px;border-radius:0 6px 6px 0;color:#5d4c20;margin:20px 0}
+.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0 30px}
+.video-grid.one{grid-template-columns:1fr}
+.video-grid figure{margin:0;background:#fafbfc;border:1px solid #e8ecef;border-radius:8px;padding:12px}
+.video-grid video{width:100%;display:block;border-radius:5px;background:#000}
+.video-grid figcaption{font-size:.88rem;color:var(--gray-color);margin-top:10px;line-height:1.6}
+.tags{margin-top:8px}
+.tag{display:inline-block;background:#e3f2fd;color:#1976d2;padding:4px 12px;border-radius:12px;font-size:.78rem;margin-right:8px}
+.back-link{display:inline-block;margin-top:40px;padding:10px 20px;background-color:var(--secondary-color);color:#fff;text-decoration:none;border-radius:4px;transition:var(--transition)}
+.back-link:hover{background-color:var(--primary-color)}
+footer{text-align:center;color:var(--gray-color);padding:30px 20px;font-size:.85rem}
+@media(max-width:700px){.video-grid{grid-template-columns:1fr}article{padding:26px 20px}h1{font-size:1.7rem}}
+</style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="series">系列二 · 具身数据平台实测（1/2）</div>
+            <h1>具身仿真评测平台逐功能实测：8 个模块、18 个页面、119 条 API</h1>
+            <div class="subtitle">Liang Zhang · Data Simulation Platform</div>
+            <div class="meta">2026-12-04</div>
+            <div class="tags"><span class="tag">数据平台</span><span class="tag">仿真评测</span><span class="tag">平台实测</span><span class="tag">视频</span></div>
+        </div>
+    </header>
+    <div class="container">
+        <article>
+            <p class="intro">把一个面向具身智能数据闭环的 Web 控制台从头点到底。最有价值的不是页面数量，而是藏在 18 组后端标签里的「作业化」抽象。</p>
+            
+<h2>0. 先看视频：3 分半逐功能走查</h2>
+<p>这是完整的功能导览，按一级模块顺序走了一遍，包括菜单、弹窗、状态徽标、日志面板。</p>
+<div class="video-grid one">
+  <figure><video controls playsinline preload="metadata" src="videos/platform_walkthrough.mp4"></video>
+    <figcaption><strong>具身智能仿真评测平台 · 逐功能介绍。</strong>1280×720，13 章节卡 + 29 个实拍界面帧。</figcaption></figure>
+</div>
+<p>如果只想快速了解整体定位，看这个 1 分钟快览版：</p>
+<div class="video-grid one">
+  <figure><video controls playsinline preload="metadata" src="videos/platform_quicklook.mp4"></video>
+    <figcaption><strong>具身数据平台 · 快览。</strong>适合先建立整体印象，再回看详细版。</figcaption></figure>
+</div>
+
+<h2>1. 实测范围与方法</h2>
+<p>目标是一套内部 Web 控制台（JACK × Aitu），8 个一级模块、18 个实测页面、119 条 API 路径、135 个操作、18 组标签。</p>
+<p class="note">重要的方法说明：站点需要登录，我们没有拿到凭据。因此采用<strong>只读演示模式</strong>——Playwright 驱动本机浏览器，拦截所有 <code>/api/v1/**</code> 请求，用按 OpenAPI schema 生成的构造数据应答。没有任何请求到达真实后端，也没有做任何写操作。界面、控件、交互是真实的；表格数据是构造样例。</p>
+<p>这样做的好处是能把信息架构和交互设计看清楚，同时不碰生产数据。缺点是看不到真实数据规模下的表现——这一点在结论里会明确标注。</p>
+
+<h2>2. 最有价值的设计：「作业化」抽象</h2>
+<p>18 组后端标签里，有 <strong>11 组是 <code>*-jobs</code></strong>。它们共用一套接口形状：</p>
+<pre>create  →  list  →  get  →  stop  →  logs  (+ report)</pre>
+<p>前端 correspondingly 复用同一套组件：状态徽标、进度条、SSE 日志面板。这意味着新增一类作业（比如换一种评测任务）时，后端只需实现同一组动词，前端几乎零改动。</p>
+<p>这是我在同类平台里很少见到的抽象层次。很多团队做数据平台时会按「功能模块」切分，结果每个模块都重新实现一遍任务生命周期；而这里把「长时间运行的异步任务」抽成了统一原语，18 组标签里 11 组受益。</p>
+<p class="note">判断一个数据平台架构成熟不成熟，就看它有没有把「作业」做成一等公民。没有的话，规模一大必然腐烂在状态管理上。</p>
+
+<h2>3. 三块差异化能力</h2>
+<table><thead><tr><th>能力</th><th>位置</th><th>为什么重要</th></tr></thead><tbody>
+<tr><td><strong>逐 Episode 标注</strong></td><td>数据模块</td><td>边界框 / 语义分段 / 快速复核。标注粒度到单条轨迹，而不是整个数据集</td></tr>
+<tr><td><strong>按语义条件切裁导出</strong></td><td>导出模块</td><td>可以按「抓取阶段」「滑动异常」这类语义条件切片段，而不是按固定帧数</td></tr>
+<tr><td><strong>多机位录像回放 + 遥测</strong></td><td>仿真评测台</td><td>评测结果不只是分数，能回到物理过程本身看为什么失败</td></tr>
+</tbody></table>
+<p>第三点和我们前面写的 K1 失败分析是同一条思路：<strong>评测的价值在于可诊断，而不在于给分。</strong>一个只输出成功率的平台，和只输出 loss 的训练脚本一样，让人无从下手。</p>
+
+<h2>4. 发现的三处断链（有源码证据）</h2>
+<ol>
+<li><code>/train/models</code> 仍是占位页——训练产物没有管理入口。</li>
+<li><code>record-jobs</code> 的 6 个后端接口完整，但 <code>/record</code> 已重定向到总览，前端源码 0 引用。数采能力的边界不清晰。</li>
+<li>总览的 <code>stats.datasets</code> 硬编码为 0，且模板未渲染——首页数据集计数是假的。</li>
+</ol>
+<p>另外还有一些结构性问题：6 条以上旧书签重定向说明菜单重构频繁；资产库与仿真评测台不套 <code>platform-skin</code>，视觉双轨；<code>physics_eval</code> / <code>vlm_eval</code> 藏在详情页页签里，入口太深。</p>
+
+<h2>5. 建议的优先级</h2>
+<ol>
+<li><strong>补训练产物管理</strong>：这是数据闭环里缺失的一环，没有它就无法从评测结果回到模型迭代。</li>
+<li><strong>明确数采边界</strong>：要么把 record-jobs 接回前端，要么删掉后端接口，不要留半截。</li>
+<li><strong>把深藏的评测能力提到一级信息架构</strong>，并接上真实数据集计数。</li>
+</ol>
+<p class="note">下一篇不讲功能，讲方法：在拿不到账号、不能碰生产数据的前提下，怎么把一套内部平台看到这个深度，并且让结论可复现。</p>
+
+            <a href="../index.html" class="back-link">返回主页 / Back to Home</a>
+        </article>
+    </div>
+    <footer>© 2026 Liang Zhang · 实验记录仅代表本轮实测结果</footer>
+</body>
+</html>

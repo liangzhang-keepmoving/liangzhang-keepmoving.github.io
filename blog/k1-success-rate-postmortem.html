@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成功率为什么是 0：一次 VLA 操作任务的四层归因</title>
+    <style>
+:root{--primary-color:#2c3e50;--secondary-color:#3498db;--accent-color:#e74c3c;--light-color:#f9f9f9;--dark-color:#333;--gray-color:#7f8c8d;--border-radius:8px;--transition:all .3s ease}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Georgia',serif;line-height:1.8;color:var(--dark-color);background-color:var(--light-color)}
+.container{max-width:900px;margin:0 auto;padding:40px 20px}
+header{background-color:var(--primary-color);color:#fff;padding:56px 0;text-align:center}
+h1{font-size:2.2rem;margin-bottom:16px;font-weight:700;line-height:1.4}
+.subtitle,.series{font-size:1rem;color:rgba(255,255,255,.88)}
+.series{display:inline-block;margin-bottom:14px;padding:5px 14px;border:1px solid rgba(255,255,255,.4);border-radius:20px;font-size:.85rem}
+.meta{font-size:.85rem;color:rgba(255,255,255,.7);margin-top:12px}
+article{background:#fff;border-radius:var(--border-radius);box-shadow:0 5px 15px rgba(0,0,0,.05);padding:44px;margin-top:-40px;position:relative;z-index:1}
+article>p.intro{font-size:1.08rem;color:#34495e;background:#f4f9fd;border-left:4px solid var(--secondary-color);padding:18px 22px;border-radius:0 6px 6px 0;margin:0 0 34px}
+h2{font-size:1.65rem;color:var(--primary-color);margin-top:44px;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--secondary-color)}
+h3{font-size:1.25rem;color:var(--primary-color);margin-top:30px;margin-bottom:12px}
+p{margin-bottom:16px}
+ul,ol{margin:0 0 18px 26px}
+li{margin-bottom:8px}
+strong{color:var(--primary-color)}
+code{background:#f1f3f5;color:#c0392b;padding:2px 6px;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:.9em}
+pre{background:#2c3e50;color:#ecf0f1;padding:20px;border-radius:6px;overflow-x:auto;margin:18px 0 24px;font-family:Consolas,Monaco,monospace;font-size:.88rem;line-height:1.6}
+pre code{background:none;color:inherit;padding:0}
+table{width:100%;border-collapse:collapse;margin:18px 0 26px;font-size:.94rem}
+th,td{border:1px solid #dfe6e9;padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#eaf2f8;color:var(--primary-color);font-weight:700}
+tr:nth-child(even) td{background:#fafbfc}
+p.note{background:#fff8e1;border-left:4px solid #f39c12;padding:14px 18px;border-radius:0 6px 6px 0;color:#5d4c20;margin:20px 0}
+.video-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0 30px}
+.video-grid.one{grid-template-columns:1fr}
+.video-grid figure{margin:0;background:#fafbfc;border:1px solid #e8ecef;border-radius:8px;padding:12px}
+.video-grid video{width:100%;display:block;border-radius:5px;background:#000}
+.video-grid figcaption{font-size:.88rem;color:var(--gray-color);margin-top:10px;line-height:1.6}
+.tags{margin-top:8px}
+.tag{display:inline-block;background:#e3f2fd;color:#1976d2;padding:4px 12px;border-radius:12px;font-size:.78rem;margin-right:8px}
+.back-link{display:inline-block;margin-top:40px;padding:10px 20px;background-color:var(--secondary-color);color:#fff;text-decoration:none;border-radius:4px;transition:var(--transition)}
+.back-link:hover{background-color:var(--primary-color)}
+footer{text-align:center;color:var(--gray-color);padding:30px 20px;font-size:.85rem}
+@media(max-width:700px){.video-grid{grid-template-columns:1fr}article{padding:26px 20px}h1{font-size:1.7rem}}
+</style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="series">系列一 · VLA 评测踩坑实录（1/3）</div>
+            <h1>成功率为什么是 0：一次 VLA 操作任务的四层归因</h1>
+            <div class="subtitle">Liang Zhang · Data Simulation Platform</div>
+            <div class="meta">2026-11-26</div>
+            <div class="tags"><span class="tag">VLA</span><span class="tag">Libero</span><span class="tag">失败分析</span><span class="tag">视频</span></div>
+        </div>
+    </header>
+    <div class="container">
+        <article>
+            <p class="intro">72 个 episode 全部因调用预算耗尽而终止，一次都没有触发原生成功。把轨迹拆开看，问题不在模型能力，而在四层叠加的工程与策略缺陷。</p>
+            
+<h2>0. 先看两段视频</h2>
+<p>同一任务、同一个仿真环境。左边是 VLA 规划器在 60 次调用预算下的实际表现，右边是手写一个 20 行的脚本专家。两段都来自真实录制，不是示意图。</p>
+<div class="video-grid">
+  <figure><video controls playsinline preload="metadata" poster="videos/k1_failure_keyframe.jpg" src="videos/k1_failure_vlm60.mp4"></video>
+    <figcaption><strong>失败案例 · Qwen3-VL-8B + harness，60 次调用预算。</strong>机械臂顶着桌面反复下发同一条下压指令，最后 45 次调用全是 <code>move_relative dz=-0.03</code>。</figcaption></figure>
+  <figure><video controls playsinline preload="metadata" poster="videos/k1_success_keyframe.jpg" src="videos/k1_success_oracle.mp4"></video>
+    <figcaption><strong>成功案例 · 脚本专家。</strong>沿碗沿偏移 2.8cm、下降、闭合、抬起——总共不到 10 次原子动作。</figcaption></figure>
+</div>
+<p class="note">结论先行：失败不是「差一点」，而是四个独立问题叠在一起。加大预算只会把空转拉长——从 20 次提到 60 次，成功率仍是 0。</p>
+
+<h2>1. 实验设置：C0–C5 是工具集分档，不是难度等级</h2>
+<p>任务是 LIBERO-PRO <code>libero_spatial</code> 的 task 0：<em>pick up the black bowl between the plate and the ramekin and place it on the plate</em>。所有条件共用同一个模型、同一批 case、同一套执行器、同样 20 次调用预算，唯一变量是暴露给模型的工具白名单。</p>
+<table><thead><tr><th>编号</th><th>名称</th><th>工具</th><th>要验证什么</th></tr></thead><tbody>
+<tr><td><strong>C0</strong></td><td>纯 RGB 基线</td><td>7 个，无测距</td><td>只给动作接口，模型还能不能动</td></tr>
+<tr><td><strong>C1</strong></td><td>精简 K1（主条件）</td><td>C0 + <code>measure_depth</code>，8 个</td><td>只加一个测距工具是否就够</td></tr>
+<tr><td><strong>C2 / C3</strong></td><td>拆件对照</td><td>分别去掉 <code>move_toward</code> / <code>inspect_crop</code></td><td>哪个接口最关键</td></tr>
+<tr><td><strong>C4 / C5</strong></td><td>复杂度梯度</td><td>14 个 / 官方全集 23 个</td><td>工具越多，小模型是否越瘫痪</td></tr>
+<tr><td><strong>C6</strong></td><td>去历史图像记忆</td><td>8 个，<code>history_image_rounds=0</code></td><td>记忆是否必要</td></tr>
+</tbody></table>
+<p>C0 → C1 是干净的单变量对照：只差一个 <code>measure_depth</code>。这个设计后来救了我们——不然根本无法判断是测距工具的错，还是模型本身的问题。</p>
+
+<h2>2. 四层归因</h2>
+
+<h3>① 71.8% 的物理步没有产生任何位移</h3>
+<p>8B + C1 的 8 个 case，1590 个 native step 里有 <strong>1142 步（71.8%）TCP 位移小于 0.5mm</strong>。机械臂顶着桌面或碗壁，模型还在发同一条「再往下 3 厘米」。</p>
+<pre>case     空转步 / 总步    占比
+t0s0     176 / 266       66%
+t0s1     152 / 250       61%
+t1s0      26 / 64        41%
+t1s1     188 / 214       88%
+t2s0     138 / 166       83%
+t3s1     141 / 178       79%</pre>
+<p>把预算从 20 提到 60 重跑 t0s0：走了 600 步打满 horizon，其中 <strong>573 步空转（95.5%）</strong>，<code>low_progress_streak</code> 一路涨到 45。工具其实一直在告诉它：<code>status=undertracking, recovery_hint=change approach or retreat</code>——模型不读这个反馈。</p>
+<p class="note">这条最重要：在评测里，「预算不足」和「策略失效」是两种完全不同的病。用更多预算去治策略失效，只会让失败更慢。</p>
+
+<h3>② 坐标符号搞反：把夹爪压到桌面以下 10cm</h3>
+<ol>
+<li><code>measure_depth([256,256])</code> 返回 P1 = <code>(-0.008, 0.133, 0.901)</code>，附 <code>delta_from_tcp = (+0.203, +0.148, -0.274)</code>；</li>
+<li>模型接着调 <code>move_toward(P1, offset={dz:-0.1})</code>，理由写着「从上方接近」；</li>
+<li><code>move_toward</code> 的语义是<strong>目标 = 测量点 + offset</strong>，世界 Z 轴向上 → 目标 z = 0.801，<strong>比桌面还低 10cm</strong>；</li>
+<li>机械臂物理上到不了，于是顶死、空转、耗尽预算。</li>
+</ol>
+<p>同一个 case 里还有 2 次调用被拒：<code>Each translation component must be within +/-0.03 m</code>——模型要 -0.1，单步上限只有 0.03，纯浪费预算。这类错误不需要更聪明的模型，只需要在工具 docstring 里把坐标系和符号约定写清楚。</p>
+
+<h3>③ 夹爪开口 8cm &lt; 碗直径 11.2cm，必须夹碗沿</h3>
+<p>从仿真里量出来的硬约束：两指垫间距最大 <strong>0.080m</strong>，<code>akita_black_bowl</code> 直径 <strong>0.112m</strong>。夹爪包不住碗身，只能从碗沿夹。脚本专家的正确姿势是 TCP 沿世界 Y 偏移 <strong>0.028m</strong>、停在碗沿高度，让一个指垫在碗内、一个在碗外，再闭合。</p>
+<p>这 2.8cm 的偏移，模型既没有先验、也没法在 3cm 步长下试出来。它属于「环境物理约束」，不是「推理能力」——VLA 模型从 RGB 图像里看不出夹爪和碗的精确尺寸关系。</p>
+
+<h3>④ 从头到尾没进入「抓取」阶段</h3>
+<p>C1 的 8 个 case 调用构成高度雷同：<strong>1 次 move_toward（接近）+ 13~16 次 move_relative（微调）</strong>，<code>set_gripper</code> 只调用 1~2 次，<code>done</code> 0 次。8 个 case 里只有 3 个在张开后重新闭合过，其余 5 个<strong>连一次抓取动作都没做</strong>。</p>
+<p>不是「抓了但没抓稳」，是根本没走到抓取那一步。</p>
+
+<h2>3. 环境本身能成功：脚本专家 2/2</h2>
+<p>为了把「环境不可解」和「模型策略不行」分开，我们写了 <code>oracle_demo.py</code>，直接调用 primitive 完成接近→下降→闭合→抬起→搬运→释放。2 个 case 全部成功。这条对照把锅明确扣在了策略层：harness 给出的测量是对的，执行器是好的，卡住的是模型自己没有任务级策略。</p>
+
+<h2>4. 我的判断：这类失败应该怎么报</h2>
+<p>很多 VLA 评测报告只写一个成功率数字。但 0% 背后至少有三种完全不同的原因——环境不可解、工具接口有坑、策略缺失。只报数字会让后续所有优化都变成猜。</p>
+<p>这次我们做的事，本质上是在给失败建立可观测性：</p>
+<ul>
+<li><strong>逐步记录 TCP 位移</strong>，区分「在动但没进展」和「不动」；</li>
+<li><strong>记录调用构成</strong>（接近/微调/抓取/结束各几次），看策略走没走到关键阶段；</li>
+<li><strong>用脚本专家做可解性上界</strong>，把环境问题从模型问题里剥离；</li>
+<li><strong>把工具 docstring 里的坐标约定当接口契约测</strong>，不要指望模型自己猜。</li>
+</ul>
+<p class="note">下一篇我们换一个尺度：同样是失败分析，但看的是「harness 到底有没有用」这个更容易被过度解读的问题。</p>
+
+            <a href="../index.html" class="back-link">返回主页 / Back to Home</a>
+        </article>
+    </div>
+    <footer>© 2026 Liang Zhang · 实验记录仅代表本轮实测结果</footer>
+</body>
+</html>
