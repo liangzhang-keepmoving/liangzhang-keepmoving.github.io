@@ -5,56 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chat Template Configuration and the Vanishing tool_calls Field | Liang Zhang</title>
 <style>
-:root{--bg:#070b14;--bg2:#0d1526;--panel:#101a2e;--panel2:#13203a;--line:#1f3352;--cyan:#22d3ee;--blue:#3b82f6;--violet:#8b5cf6;--text:#e2e8f0;--muted:#94a3b8;--glow:rgba(34,211,238,.25)}
+:root{--navy:#0f2c4d;--blue:#1668b8;--cyan:#0891b2;--ink:#1a2b3c;--muted:#536579;--line:#dbe6f2;--bg:#f5f8fc}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;line-height:1.75;color:var(--text);background:var(--bg);background-image:radial-gradient(circle at 15% 0%,rgba(34,211,238,.09),transparent 42%),radial-gradient(circle at 85% 8%,rgba(139,92,246,.10),transparent 40%)}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(148,163,184,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
-.container{max-width:960px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
-.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,11,20,.78);border-bottom:1px solid var(--line)}
-.topbar .container{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
-.brand{color:#fff;text-decoration:none;font-weight:700;letter-spacing:.5px}
-.brand .dot{color:var(--cyan)}
-.topbar a.back{color:var(--muted);text-decoration:none;font-size:.9rem;transition:color .2s}
-.topbar a.back:hover{color:var(--cyan)}
-header.hero{padding:56px 0 0}
-.hero-inner{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(145deg,var(--panel),var(--bg2));box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.05) inset}
-.hero-text{padding:42px 44px 30px}
-.series{display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;padding:6px 14px;border:1px solid rgba(34,211,238,.4);border-radius:999px;color:var(--cyan);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(34,211,238,.06)}
-.series::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-h1{font-size:2.35rem;line-height:1.25;margin-bottom:14px;font-weight:750;letter-spacing:-.02em;background:linear-gradient(100deg,#fff 20%,var(--cyan) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.subtitle{font-size:1.05rem;color:var(--muted);max-width:720px}
-.tags{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
-.tag{padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(59,130,246,.08);color:#93c5fd;font-size:.76rem;letter-spacing:.02em}
-.hero-figure{margin:0;border-top:1px solid var(--line);position:relative;background:#0a1120}
-.hero-figure img{width:100%;max-height:340px;object-fit:contain;display:block;padding:22px 30px}
-.hero-figure figcaption{padding:12px 30px 18px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line)}
-article{margin:34px 0 60px;padding:44px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(16,26,46,.92),rgba(10,16,30,.92));box-shadow:0 18px 50px rgba(0,0,0,.35)}
-article>p.intro{font-size:1.1rem;color:#cbd5e1;background:rgba(34,211,238,.06);border-left:3px solid var(--cyan);padding:18px 22px;border-radius:0 10px 10px 0;margin-bottom:34px}
-h2{font-size:1.5rem;color:#fff;margin:44px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line);position:relative}
-h2::before{content:'';position:absolute;left:0;bottom:-1px;width:54px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
-h3{font-size:1.18rem;color:var(--cyan);margin:30px 0 12px}
-p{margin-bottom:16px;color:#cbd5e1}
-ul,ol{margin:0 0 18px 24px;color:#cbd5e1}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;line-height:1.8;color:var(--ink);background:var(--bg);background-image:linear-gradient(180deg,#eef4fb 0,#f5f8fc 400px)}
+.container{max-width:920px;margin:0 auto;padding:0 24px;position:relative}
+.topbar{background:#0f2c4d;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(15,44,77,.2)}
+.topbar .container{display:flex;justify-content:space-between;align-items:center;padding:14px 24px}
+.brand{color:#fff;text-decoration:none;font-weight:700;font-size:1.1rem}
+.brand .dot{color:#38bdf8}
+.topbar a.back{color:#cfe6fa;text-decoration:none;font-size:.9rem}
+.topbar a.back:hover{color:#fff}
+header{padding:52px 0 0}
+.hero{border:1px solid var(--line);border-radius:14px;background:#fff;padding:38px 42px;box-shadow:0 8px 26px rgba(15,44,77,.08)}
+.series{display:inline-block;margin-bottom:16px;padding:5px 14px;border:1px solid #b9d9f0;border-radius:999px;color:#0b6a99;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;background:#eef7fd}
+h1{font-size:2.1rem;line-height:1.3;margin-bottom:12px;font-weight:750;color:#0f2c4d}
+.subtitle{font-size:1.02rem;color:var(--muted);max-width:720px}
+.tags{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+.tag{padding:4px 12px;border:1px solid #cfe0f0;border-radius:999px;background:#f0f7fd;color:#1668b8;font-size:.76rem}
+article{margin:30px 0 56px;padding:42px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 26px rgba(15,44,77,.06)}
+article>p.intro{font-size:1.08rem;color:#34495e;background:#f0f7fd;border-left:4px solid var(--cyan);padding:18px 22px;border-radius:0 8px 8px 0;margin-bottom:32px}
+h2{font-size:1.5rem;color:#0f2c4d;margin:40px 0 16px;padding-bottom:10px;border-bottom:2px solid #d7e8f6}
+h3{font-size:1.18rem;color:#0f2c4d;margin:28px 0 12px}
+p{margin-bottom:16px;color:#34495e}
+ul,ol{margin:0 0 18px 26px;color:#34495e}
 li{margin-bottom:8px}
-strong{color:#fff}
-code{background:rgba(139,92,246,.13);color:#c4b5fd;padding:2px 6px;border-radius:5px;font-family:'SFMono-Regular',Consolas,Monaco,monospace;font-size:.9em}
-pre{background:#060a12;border:1px solid var(--line);color:#a5f3fc;padding:20px;border-radius:10px;overflow-x:auto;margin:18px 0 24px;font-family:'SFMono-Regular',Consolas,Monaco,monospace;font-size:.85rem;line-height:1.6}
+strong{color:#0f2c4d}
+code{background:#eef2f7;color:#b02a5b;padding:2px 6px;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:.9em}
+pre{background:#12263d;color:#d6ecf7;padding:20px;border-radius:8px;overflow-x:auto;margin:18px 0 24px;font-family:Consolas,Monaco,monospace;font-size:.86rem;line-height:1.6}
 pre code{background:none;color:inherit;padding:0}
-table{width:100%;border-collapse:collapse;margin:18px 0 26px;font-size:.9rem}
+table{width:100%;border-collapse:collapse;margin:18px 0 26px;font-size:.92rem}
 th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
-th{background:rgba(59,130,246,.12);color:#fff;font-weight:650}
-tr:nth-child(even) td{background:rgba(255,255,255,.02)}
-p.note{background:rgba(245,158,11,.08);border-left:3px solid #f59e0b;padding:14px 18px;border-radius:0 10px 10px 0;color:#fde68a;margin:20px 0}
+th{background:#eef7fd;color:#0f2c4d;font-weight:650}
+tr:nth-child(even) td{background:#fafcfe}
+p.note{background:#fff8e8;border-left:4px solid #e09b0b;padding:14px 18px;border-radius:0 8px 8px 0;color:#6b5315;margin:20px 0}
 .video-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0 30px}
 .video-grid.one{grid-template-columns:1fr}
-.video-grid figure{margin:0;background:#0a1120;border:1px solid var(--line);border-radius:12px;padding:12px}
-.video-grid video{width:100%;display:block;border-radius:8px;background:#000}
-.video-grid figcaption{font-size:.85rem;color:var(--muted);margin-top:10px;line-height:1.6}
-.back-link{display:inline-flex;align-items:center;gap:8px;margin-top:36px;padding:11px 22px;background:linear-gradient(100deg,var(--cyan),var(--blue));color:#04121c;text-decoration:none;border-radius:8px;font-weight:650;transition:transform .2s,box-shadow .2s}
-.back-link:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--glow)}
-footer{text-align:center;color:var(--muted);padding:28px 20px 44px;font-size:.82rem;border-top:1px solid var(--line)}
-@media(max-width:760px){.video-grid{grid-template-columns:1fr}article{padding:26px 20px}h1{font-size:1.7rem}.hero-text{padding:30px 24px}}
+.video-grid figure{margin:0;background:#fafcfe;border:1px solid var(--line);border-radius:8px;padding:12px}
+.video-grid video{width:100%;display:block;border-radius:6px;background:#000}
+.video-grid figcaption{font-size:.86rem;color:var(--muted);margin-top:10px;line-height:1.6}
+.back-link{display:inline-block;margin-top:36px;padding:10px 22px;background:#1668b8;color:#fff;text-decoration:none;border-radius:7px;font-weight:600}
+.back-link:hover{background:#0f2c4d}
+footer{text-align:center;color:var(--muted);padding:28px 20px 44px;font-size:.84rem;border-top:1px solid var(--line)}
+@media(max-width:760px){.video-grid{grid-template-columns:1fr}article{padding:26px 20px}h1{font-size:1.65rem}.hero{padding:28px 22px}}
 </style>
 </head>
 <body>
@@ -62,14 +55,11 @@ footer{text-align:center;color:var(--muted);padding:28px 20px 44px;font-size:.82
   <a class="brand" href="../index.html">Liang<span class="dot">.</span>Zhang</a>
   <a class="back" href="../index.html">← All posts</a>
 </div></div>
-<header class="hero"><div class="container"><div class="hero-inner">
-  <div class="hero-text">
-    <div class="series">VLA Evaluation Field Notes · 03 / 03</div>
-    <h1>Chat Template Configuration and the Vanishing tool_calls Field</h1>
-    <p class="subtitle">How the tokenizer_config.json template, the hermes parser and the FP8 memory budget interact</p>
-    <div class="tags"><span class="tag">Tool Calling</span><span class="tag">Qwen2.5-VL</span><span class="tag">vLLM</span><span class="tag">Debugging</span></div>
-  </div>
-  <figure class="hero-figure"><img src="images/llama31_search_code.png" alt="Chat Template Configuration and the Vanishing tool_calls Field figure"><figcaption>Tool-calling turn structure in the Llama 3.1 system card: system prompt with tool schemas, assistant tool_call, and tool output (arXiv:2407.21783).</figcaption></figure>
+<header><div class="container"><div class="hero">
+  <div class="series">VLA Evaluation Field Notes · 03 / 03</div>
+  <h1>Chat Template Configuration and the Vanishing tool_calls Field</h1>
+  <p class="subtitle">How the tokenizer_config.json template, the hermes parser and the FP8 memory budget interact</p>
+  <div class="tags"><span class="tag">Tool Calling</span><span class="tag">Qwen2.5-VL</span><span class="tag">vLLM</span><span class="tag">Debugging</span></div>
 </div></div></header>
 <div class="container"><article>
 <p class="intro">A tool-calling model that can read the task and lay out steps but emits no tool calls is usually a configuration problem, not a capability problem. This post traces one such case through template merging, parser selection and the serving memory budget.</p>
@@ -123,6 +113,6 @@ Validation:  code/scripts/test_toolcall.py</pre>
 
 <a href="../index.html" class="back-link">← Back to all posts</a>
 </article></div>
-<footer>© 2026 Liang Zhang · Data Simulation Platform · Experiment notes reflect the measurements of each run</footer>
+<footer>© 2026 Liang Zhang · Data Simulation Platform</footer>
 </body>
 </html>
