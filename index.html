@@ -618,7 +618,7 @@
             <div class="container">
                 <img src="photos/zhengjianzhao.jpeg" alt="Liang Zhang" class="profile-photo">
                 <h1>Welcome to My Personal Website</h1>
-                <p class="subtitle">Liang Zhang | Senior AI Research Engineer | System Architect</p>
+                <p class="subtitle">Liang Zhang | Head of Data Simulation Platform | Business Director</p>
                 <div class="contact-info">
                         <div class="contact-item">
                             <span>📧</span>
@@ -648,7 +648,7 @@
             <div class="container">
                 <div style="max-width: 800px; margin: 0 auto; background-color: white; border-radius: var(--border-radius); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); padding: 30px;">
                     <h2 style="color: var(--primary-color); margin-bottom: 20px;">Brief Introduction</h2>
-                    <p style="color: var(--gray-color); margin-bottom: 20px;">I am a Senior AI Research Engineer and System Architect with a PhD from a QS Top 100 university. With 3 years of full-time experience at top domestic and international companies, I specialize in reinforcement learning, UAV agents, distributed training, and large model application inference.</p>
+                    <p style="color: var(--gray-color); margin-bottom: 20px;">I lead the Data Simulation Platform at Jack Technology as Business Director, with a PhD from a QS Top 100 university. With 3 years of full-time experience at top domestic and international companies, I specialize in reinforcement learning, UAV agents, distributed training, and large model application inference.</p>
                     <p style="color: var(--gray-color); margin-bottom: 20px;">I have published papers in A-tier journals such as IEEE TMC and IJCAI with 300+ citations, and I am a reviewer for 5+ A-tier journals. I also hold 2 patents in the field of AI and distributed systems.</p>
                     <p style="color: var(--gray-color); margin-bottom: 20px;">Feel free to explore my <a href="#" class="nav-link" data-page="about" style="color: var(--secondary-color); text-decoration: none;">About Me</a> page for more detailed information about my background, skills, and achievements.</p>
                 </div>
@@ -676,23 +676,15 @@
                         <ul style="list-style: none; padding-left: 0;">
                             <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
                                 <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/k1-success-rate-postmortem.html" style="color: var(--secondary-color); text-decoration: none;"><strong>成功率为什么是 0：一次 VLA 操作任务的四层归因</strong></a> - 72 个 episode 全部因预算耗尽终止。逐层拆解 71.8% 空转、坐标符号反了、夹爪尺寸约束与策略缺失——附失败/成功对照视频。 <em style="color: var(--gray-color);">(2026-11-26)</em>
+                                <a href="blog/k1-success-rate-postmortem.html" style="color: var(--secondary-color); text-decoration: none;"><strong>Why Success Rate Was Zero: A Four-Layer Postmortem of a VLA Manipulation Task</strong></a> - All 72 episodes exhausted the call budget. A layer-by-layer teardown of 71.8% idle steps, inverted Z sign, gripper geometry and missing policy — with failure/success video. <em style="color: var(--gray-color);">(2026-11-26)</em>
                             </li>
                             <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
                                 <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/rpent-harness-ablation.html" style="color: var(--secondary-color); text-decoration: none;"><strong>Harness 到底有没有用：一次 5 配置对照实验</strong></a> - 5 配置 × 5 seeds，结论是「本次未测出 harness 收益」。讨论怎么写否定结论，以及上下文瓶颈为什么比模型能力更关键。 <em style="color: var(--gray-color);">(2026-11-29)</em>
+                                <a href="blog/rpent-harness-ablation.html" style="color: var(--secondary-color); text-decoration: none;"><strong>Does the Harness Help? A Five-Configuration Ablation</strong></a> - 5 configurations × 5 seeds: no harness gain was measured. How to write a null result, and why the context bottleneck matters more than model scale. <em style="color: var(--gray-color);">(2026-11-29)</em>
                             </li>
                             <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
                                 <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/vla-toolcall-template-pitfall.html" style="color: var(--secondary-color); text-decoration: none;"><strong>tool_calls 恒为 0：一个 chat template 引发的误判</strong></a> - 模型不是不会用工具，而是官方模板里没有 tools 段。记录 Qwen2.5-VL 模板合并、hermes 解析器与 FP8 显存账。 <em style="color: var(--gray-color);">(2026-11-28)</em>
-                            </li>
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
-                                <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/embodied-data-platform-walkthrough.html" style="color: var(--secondary-color); text-decoration: none;"><strong>具身仿真评测平台逐功能实测：8 模块 18 页面</strong></a> - 119 条 API、135 个操作全盘点。重点讲「作业化」抽象为什么是这类平台的架构成熟度标志，以及三处断链。 <em style="color: var(--gray-color);">(2026-12-04)</em>
-                            </li>
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
-                                <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/platform-audit-methodology.html" style="color: var(--secondary-color); text-decoration: none;"><strong>没有账号、不碰生产数据：一次平台只读实测方法论</strong></a> - 按 OpenAPI schema 生成 mock 应答、拦掉所有 API 请求，照样看清信息架构与交互。方法边界、脱敏与可复现一并交代。 <em style="color: var(--gray-color);">(2026-12-02)</em>
+                                <a href="blog/vla-toolcall-template-pitfall.html" style="color: var(--secondary-color); text-decoration: none;"><strong>tool_calls Always Zero: When a Chat Template Fools You Into Blaming the Model</strong></a> - The model wasn't bad at tools — the official template had no tools section. A debugging record of template merging, the hermes parser and the FP8 memory budget. <em style="color: var(--gray-color);">(2026-11-28)</em>
                             </li>
                             <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
                                 <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
@@ -712,7 +704,7 @@
                             </li>
                             <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
                                 <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/nvidia-groot-cosmos.html" style="color: var(--secondary-color); text-decoration: none;"><strong>英伟达 GROOT 与 Cosmos</strong></a> - 物理AI平台详解与实践指南，涵盖GROOT机器人控制和Cosmos世界模型
+                                <a href="blog/nvidia-groot-cosmos.html" style="color: var(--secondary-color); text-decoration: none;"><strong>NVIDIA GR00T and Cosmos</strong></a> - A practical guide to NVIDIA's physical AI stack: GR00T for humanoid robot control and Cosmos world foundation models, with architecture comparison and deployment best practices
                             </li>
                             <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
                                 <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
@@ -742,78 +734,49 @@
                         <p style="color: var(--gray-color); margin-bottom: 20px;">Welcome to my technical blog, where I document my experiences and insights from development and research.</p>
                     </div>
 
-                    <!-- NEW: 系列一 · VLA 评测踩坑实录 1/3 -->
+                    <!-- NEW: Series 1 · VLA Evaluation Field Notes (1/3) -->
                     <div style="background-color: white; border-radius: var(--border-radius); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); padding: 30px; margin-bottom: 30px; transition: var(--transition);">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-                            <h3 style="color: var(--primary-color); margin-bottom: 0;">成功率为什么是 0：一次 VLA 操作任务的四层归因</h3>
+                            <h3 style="color: var(--primary-color); margin-bottom: 0;">Why Success Rate Was Zero: A Four-Layer Postmortem of a VLA Manipulation Task</h3>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                                 <span style="background-color: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">VLA</span>
-<span style="background-color: #ffebee; color: #c62828; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">失败分析</span>
-<span style="background-color: #e8f5e9; color: #388e3c; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">视频</span>
+<span style="background-color: #ffebee; color: #c62828; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">Failure Analysis</span>
+<span style="background-color: #e8f5e9; color: #388e3c; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">Video</span>
                             </div>
                         </div>
-                        <p style="color: var(--gray-color); font-size: 0.85rem; margin-bottom: 10px;">系列一 · VLA 评测踩坑实录 1/3 · 2026-11-26</p>
-                        <p style="color: var(--gray-color); margin-bottom: 20px;">72 个 episode 全部因预算耗尽终止。逐层拆解 71.8% 空转、坐标符号反了、夹爪尺寸约束与策略缺失——附失败/成功对照视频。</p>
+                        <p style="color: var(--gray-color); font-size: 0.85rem; margin-bottom: 10px;">Series 1 · VLA Evaluation Field Notes (1/3) · 2026-11-26</p>
+                        <p style="color: var(--gray-color); margin-bottom: 20px;">All 72 episodes exhausted the call budget. A layer-by-layer teardown of 71.8% idle steps, inverted Z sign, gripper geometry and missing policy — with failure/success video.</p>
                         <a href="blog/k1-success-rate-postmortem.html" style="display: inline-block; padding: 8px 16px; background-color: var(--secondary-color); color: white; text-decoration: none; border-radius: 4px; transition: var(--transition); font-size: 0.9rem;">Read More</a>
                     </div>
 
-                    <!-- NEW: 系列一 · VLA 评测踩坑实录 2/3 -->
+                    <!-- NEW: Series 1 · VLA Evaluation Field Notes (2/3) -->
                     <div style="background-color: white; border-radius: var(--border-radius); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); padding: 30px; margin-bottom: 30px; transition: var(--transition);">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-                            <h3 style="color: var(--primary-color); margin-bottom: 0;">Harness 到底有没有用：一次 5 配置对照实验</h3>
+                            <h3 style="color: var(--primary-color); margin-bottom: 0;">Does the Harness Help? A Five-Configuration Ablation</h3>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                <span style="background-color: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">Harness</span>
-<span style="background-color: #f3e5f5; color: #7b1fa2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">消融实验</span>
-<span style="background-color: #e8f5e9; color: #388e3c; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">视频</span>
+                                <span style="background-color: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">Harness VLA</span>
+<span style="background-color: #f3e5f5; color: #7b1fa2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">Ablation</span>
+<span style="background-color: #e8f5e9; color: #388e3c; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">Video</span>
                             </div>
                         </div>
-                        <p style="color: var(--gray-color); font-size: 0.85rem; margin-bottom: 10px;">系列一 · VLA 评测踩坑实录 2/3 · 2026-11-29</p>
-                        <p style="color: var(--gray-color); margin-bottom: 20px;">5 配置 × 5 seeds，结论是「本次未测出 harness 收益」。讨论怎么写否定结论，以及上下文瓶颈为什么比模型能力更关键。</p>
+                        <p style="color: var(--gray-color); font-size: 0.85rem; margin-bottom: 10px;">Series 1 · VLA Evaluation Field Notes (2/3) · 2026-11-29</p>
+                        <p style="color: var(--gray-color); margin-bottom: 20px;">5 configurations × 5 seeds: no harness gain was measured. How to write a null result, and why the context bottleneck matters more than model scale.</p>
                         <a href="blog/rpent-harness-ablation.html" style="display: inline-block; padding: 8px 16px; background-color: var(--secondary-color); color: white; text-decoration: none; border-radius: 4px; transition: var(--transition); font-size: 0.9rem;">Read More</a>
                     </div>
 
-                    <!-- NEW: 系列一 · VLA 评测踩坑实录 3/3 -->
+                    <!-- NEW: Series 1 · VLA Evaluation Field Notes (3/3) -->
                     <div style="background-color: white; border-radius: var(--border-radius); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); padding: 30px; margin-bottom: 30px; transition: var(--transition);">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-                            <h3 style="color: var(--primary-color); margin-bottom: 0;">tool_calls 恒为 0：一个 chat template 引发的误判</h3>
+                            <h3 style="color: var(--primary-color); margin-bottom: 0;">tool_calls Always Zero: When a Chat Template Fools You Into Blaming the Model</h3>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                <span style="background-color: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">工具调用</span>
+                                <span style="background-color: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">Tool Calling</span>
 <span style="background-color: #fff3e0; color: #ef6c00; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">vLLM</span>
+<span style="background-color: #ffebee; color: #c62828; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">Debugging</span>
                             </div>
                         </div>
-                        <p style="color: var(--gray-color); font-size: 0.85rem; margin-bottom: 10px;">系列一 · VLA 评测踩坑实录 3/3 · 2026-11-28</p>
-                        <p style="color: var(--gray-color); margin-bottom: 20px;">模型不是不会用工具，而是官方模板里没有 tools 段。记录 Qwen2.5-VL 模板合并、hermes 解析器与 FP8 显存账。</p>
+                        <p style="color: var(--gray-color); font-size: 0.85rem; margin-bottom: 10px;">Series 1 · VLA Evaluation Field Notes (3/3) · 2026-11-28</p>
+                        <p style="color: var(--gray-color); margin-bottom: 20px;">The model wasn't bad at tools — the official template had no tools section. A debugging record of template merging, the hermes parser and the FP8 memory budget.</p>
                         <a href="blog/vla-toolcall-template-pitfall.html" style="display: inline-block; padding: 8px 16px; background-color: var(--secondary-color); color: white; text-decoration: none; border-radius: 4px; transition: var(--transition); font-size: 0.9rem;">Read More</a>
-                    </div>
-
-                    <!-- NEW: 系列二 · 具身数据平台实测 1/2 -->
-                    <div style="background-color: white; border-radius: var(--border-radius); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); padding: 30px; margin-bottom: 30px; transition: var(--transition);">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-                            <h3 style="color: var(--primary-color); margin-bottom: 0;">具身仿真评测平台逐功能实测：8 模块 18 页面</h3>
-                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                <span style="background-color: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">数据平台</span>
-<span style="background-color: #e0f7fa; color: #0097a7; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">仿真评测</span>
-<span style="background-color: #e8f5e9; color: #388e3c; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">视频</span>
-                            </div>
-                        </div>
-                        <p style="color: var(--gray-color); font-size: 0.85rem; margin-bottom: 10px;">系列二 · 具身数据平台实测 1/2 · 2026-12-04</p>
-                        <p style="color: var(--gray-color); margin-bottom: 20px;">119 条 API、135 个操作全盘点。重点讲「作业化」抽象为什么是这类平台的架构成熟度标志，以及三处断链。</p>
-                        <a href="blog/embodied-data-platform-walkthrough.html" style="display: inline-block; padding: 8px 16px; background-color: var(--secondary-color); color: white; text-decoration: none; border-radius: 4px; transition: var(--transition); font-size: 0.9rem;">Read More</a>
-                    </div>
-
-                    <!-- NEW: 系列二 · 具身数据平台实测 2/2 -->
-                    <div style="background-color: white; border-radius: var(--border-radius); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); padding: 30px; margin-bottom: 30px; transition: var(--transition);">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-                            <h3 style="color: var(--primary-color); margin-bottom: 0;">没有账号、不碰生产数据：一次平台只读实测方法论</h3>
-                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                <span style="background-color: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">平台审计</span>
-<span style="background-color: #f3e5f5; color: #7b1fa2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">方法论</span>
-<span style="background-color: #e8f5e9; color: #388e3c; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">视频</span>
-                            </div>
-                        </div>
-                        <p style="color: var(--gray-color); font-size: 0.85rem; margin-bottom: 10px;">系列二 · 具身数据平台实测 2/2 · 2026-12-02</p>
-                        <p style="color: var(--gray-color); margin-bottom: 20px;">按 OpenAPI schema 生成 mock 应答、拦掉所有 API 请求，照样看清信息架构与交互。方法边界、脱敏与可复现一并交代。</p>
-                        <a href="blog/platform-audit-methodology.html" style="display: inline-block; padding: 8px 16px; background-color: var(--secondary-color); color: white; text-decoration: none; border-radius: 4px; transition: var(--transition); font-size: 0.9rem;">Read More</a>
                     </div>
                     <!-- Blog Post 1 -->
                     <div style="background-color: white; border-radius: var(--border-radius); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); padding: 30px; margin-bottom: 30px; transition: var(--transition);">
@@ -874,14 +837,14 @@
                     <!-- Blog Post 5 -->
                     <div style="background-color: white; border-radius: var(--border-radius); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); padding: 30px; margin-bottom: 30px; transition: var(--transition);">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-                            <h3 style="color: var(--primary-color); margin-bottom: 0;">英伟达 GROOT 与 Cosmos</h3>
+                            <h3 style="color: var(--primary-color); margin-bottom: 0;">NVIDIA GR00T and Cosmos</h3>
                             <div style="display: flex; gap: 8px;">
                                 <span style="background-color: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">NVIDIA</span>
                                 <span style="background-color: #f3e5f5; color: #7b1fa2; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">Physical AI</span>
                                 <span style="background-color: #e8f5e9; color: #388e3c; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem;">Robotics</span>
                             </div>
                         </div>
-                        <p style="color: var(--gray-color); margin-bottom: 20px;">详细介绍NVIDIA的物理AI生态系统，包括GROOT人形机器人控制模型和Cosmos世界基础模型平台。涵盖核心技术架构、模型对比、部署指南和最佳实践。</p>
+                        <p style="color: var(--gray-color); margin-bottom: 20px;">An in-depth overview of NVIDIA's physical AI ecosystem, covering the GR00T humanoid control model and the Cosmos world foundation model platform — core architecture, model comparison, deployment guide and best practices.</p>
                         <a href="blog/nvidia-groot-cosmos.html" style="display: inline-block; padding: 8px 16px; background-color: var(--secondary-color); color: white; text-decoration: none; border-radius: 4px; transition: var(--transition); font-size: 0.9rem;">Read More</a>
                     </div>
 
@@ -909,7 +872,7 @@
         <div class="container">
             <img src="photos/zhengjianzhao.jpeg" alt="Liang Zhang" class="profile-photo">
             <h1>Liang Zhang</h1>
-            <p class="subtitle">Senior AI Research Engineer | System Architect</p>
+            <p class="subtitle">Head of Data Simulation Platform | Business Director</p>
             <div class="contact-info">
                 <div class="contact-item">
                     <span>📧</span>
@@ -939,7 +902,7 @@
         <div class="container">
             <h2 class="section-title">About Me</h2>
             <div class="about-content">
-                <p>Senior AI Research Engineer/System Architect with a PhD from a QS Top 100 university. 3 years of full-time experience at top domestic and international companies + 4 internships/part-time positions in AI/chip field. Fluent in English.</p>
+                <p>Head of Data Simulation Platform (Business Director) with a PhD from a QS Top 100 university. 3 years of full-time experience at top domestic and international companies + 4 internships/part-time positions in AI/chip field. Fluent in English.</p>
                 <p>Published papers in A-tier journals such as IEEE TMC and IJCAI with 300+ citations. 5+ A-tier journal reviewer, 2 patents. Familiar with reinforcement learning, UAV agents, distributed training, and large model application inference.</p>
                 <p>End-to-end capabilities from requirement mining, algorithm research, prototype verification to PoC delivery, with experience in university-enterprise cooperation project management.</p>
             </div>

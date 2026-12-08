@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Harness 到底有没有用：一次 5 配置对照实验，以及「没测出来」怎么写</title>
+    <title>Does the Harness Help? A Five-Configuration Ablation — and How to Write a Null Result</title>
     <style>
 :root{--primary-color:#2c3e50;--secondary-color:#3498db;--accent-color:#e74c3c;--light-color:#f9f9f9;--dark-color:#333;--gray-color:#7f8c8d;--border-radius:8px;--transition:all .3s ease}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -46,78 +46,78 @@ footer{text-align:center;color:var(--gray-color);padding:30px 20px;font-size:.85
 <body>
     <header>
         <div class="container">
-            <div class="series">系列一 · VLA 评测踩坑实录（2/3）</div>
-            <h1>Harness 到底有没有用：一次 5 配置对照实验，以及「没测出来」怎么写</h1>
+            <div class="series">Series 1 · VLA Evaluation Field Notes (2/3)</div>
+            <h1>Does the Harness Help? A Five-Configuration Ablation — and How to Write a Null Result</h1>
             <div class="subtitle">Liang Zhang · Data Simulation Platform</div>
             <div class="meta">2026-11-29</div>
-            <div class="tags"><span class="tag">VLA</span><span class="tag">Harness</span><span class="tag">消融实验</span><span class="tag">视频</span></div>
+            <div class="tags"><span class="tag">Harness VLA</span><span class="tag">Ablation</span><span class="tag">Null Result</span><span class="tag">Video</span></div>
         </div>
     </header>
     <div class="container">
         <article>
-            <p class="intro">5 个配置、5 个 seed、两种 planner。结论是「本次未测出 harness 收益」——这个否定结论比一个漂亮的正数更难写，也更有价值。</p>
+            <p class="intro">Five configurations, five seeds, two planners. The conclusion is that no harness gain was measured — a negative result that is harder to write, and more valuable, than a flattering positive number.</p>
             
-<h2>0. 成功的样子长什么样</h2>
-<p>先看一个成功 episode。它来自 8B planner + 完整 harness，是 5 个 seed 里唯一成功的一集。注意规划路径的完整性：view → pick → move → release → finish。</p>
+<h2>0. What success looks like</h2>
+<p>First, one successful episode: 8B planner + full harness, the only success among five seeds. Note the completeness of the plan: view → pick → move → release → finish.</p>
 <div class="video-grid one">
   <figure><video controls playsinline preload="metadata" src="videos/rpent_success_8b_harness.mp4"></video>
-    <figcaption><strong>8B + harness 成功 episode。</strong>原素材只有 256×256（LIBERO 硬编码），成片做了放大、轻量锐化和 0.5 倍速，不是原生高清。</figcaption></figure>
+    <figcaption><strong>8B + harness success.</strong> Source is only 256×256 (LIBERO hard-coded); the cut is upscaled, lightly sharpened and slowed to 0.5×, not native HD.</figcaption></figure>
 </div>
-<p>再看成功案例合集，5 个 seed 里的几次成功连播：</p>
+<p>And a montage of the successful episodes across seeds:</p>
 <div class="video-grid one">
   <figure><video controls playsinline preload="metadata" src="videos/rpent_success_montage.mp4"></video>
-    <figcaption><strong>成功案例合集。</strong>用 <code>make_video.py montage</code> 从原始录制合成，每张卡带标题与进度。</figcaption></figure>
+    <figcaption><strong>Success montage.</strong> Built with <code>make_video.py montage</code> from the raw recordings, with title and progress cards.</figcaption></figure>
 </div>
 
-<h2>1. 实验设计：照着论文的消融维度跑</h2>
-<p>任务：LIBERO-PRO <code>object_swap</code> task 2——<em>Pick the salad dressing and place it in the basket</em>。每配置 5 个 seed（0–4）。判定以环境回传的 <code>environment_success</code> 为准，<strong>不以 planner 输出的 finish 为准</strong>——这一点和论文一致，也避免「自我宣告成功」。</p>
-<table><thead><tr><th>配置</th><th>planner</th><th>memory</th><th>含义</th></tr></thead><tbody>
-<tr><td><strong>direct</strong></td><td>无</td><td>无</td><td>π0.5 端到端直控，对应论文 π_RLinf</td></tr>
-<tr><td><strong>h8b-full</strong></td><td>Qwen3-VL-8B</td><td>两层完整</td><td>完整 harness</td></tr>
-<tr><td><strong>h8b-no-mem</strong></td><td>Qwen3-VL-8B</td><td>空</td><td>消融 memory 层</td></tr>
-<tr><td><strong>h32b-full</strong></td><td>Qwen2.5-VL-32B-FP8</td><td>两层完整</td><td>完整 harness + 更强 planner</td></tr>
-<tr><td><strong>h32b-no-mem</strong></td><td>Qwen2.5-VL-32B-FP8</td><td>空</td><td>消融 memory 层</td></tr>
+<h2>1. Design: following the paper's ablation axes</h2>
+<p>Task: LIBERO-PRO <code>object_swap</code> task 2 — <em>Pick the salad dressing and place it in the basket</em>. Five seeds (0–4) per configuration. Success is defined by the environment's <code>environment_success</code>, <strong>not</strong> by the planner's <code>finish</code> — consistent with the paper and avoiding self-declared success.</p>
+<table><thead><tr><th>Config</th><th>Planner</th><th>Memory</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><strong>direct</strong></td><td>none</td><td>none</td><td>π0.5 end-to-end, corresponds to π_RLinf in the paper</td></tr>
+<tr><td><strong>h8b-full</strong></td><td>Qwen3-VL-8B</td><td>two-layer</td><td>full harness</td></tr>
+<tr><td><strong>h8b-no-mem</strong></td><td>Qwen3-VL-8B</td><td>empty</td><td>ablate memory</td></tr>
+<tr><td><strong>h32b-full</strong></td><td>Qwen2.5-VL-32B-FP8</td><td>two-layer</td><td>full harness + stronger planner</td></tr>
+<tr><td><strong>h32b-no-mem</strong></td><td>Qwen2.5-VL-32B-FP8</td><td>empty</td><td>ablate memory</td></tr>
 </tbody></table>
-<p>没有 API Key，8B 用 Qwen3-VL-8B 本地 vLLM（8001 端口），32B 用 Qwen2.5-VL-32B-Instruct FP8 单卡量化（8002 端口）。上游版本固定在 <code>RLinf/RPent @ 6637cf9</code>。</p>
+<p>No API keys: 8B ran local Qwen3-VL-8B via vLLM on port 8001, 32B used Qwen2.5-VL-32B-Instruct FP8 single-card on port 8002. Upstream pinned to <code>RLinf/RPent @ 6637cf9</code>.</p>
 
-<h2>2. 结果：一张不太好看但很诚实的表</h2>
-<table><thead><tr><th>配置</th><th>成功率</th><th>平均耗时</th><th>备注</th></tr></thead><tbody>
-<tr><td>direct（无 harness）</td><td><strong>2/5 = 40%</strong></td><td>60.7s</td><td>3 集 40 步截断，2 集 33–34 步成功</td></tr>
-<tr><td>8B full harness</td><td>1/5 = 20%</td><td>78.3s</td><td>1 集上下文超限中断</td></tr>
-<tr><td>8B no-mem</td><td>2/5 = 40%</td><td>67.5s</td><td>2 集上下文超限</td></tr>
-<tr><td>32B-FP8 full harness</td><td>1/5 = 20%</td><td>109.2s</td><td><strong>4/5 上下文超限中断</strong></td></tr>
-<tr><td>32B-FP8 no-mem</td><td>0/5</td><td>—</td><td>伪结果，多为异常终止</td></tr>
+<h2>2. Results: an unflattering but honest table</h2>
+<table><thead><tr><th>Config</th><th>Success</th><th>Avg. time</th><th>Notes</th></tr></thead><tbody>
+<tr><td>direct (no harness)</td><td><strong>2/5 = 40%</strong></td><td>60.7 s</td><td>3 episodes truncated at 40 steps, 2 succeeded at 33–34</td></tr>
+<tr><td>8B full harness</td><td>1/5 = 20%</td><td>78.3 s</td><td>1 episode aborted on context overflow</td></tr>
+<tr><td>8B no-mem</td><td>2/5 = 40%</td><td>67.5 s</td><td>2 context overflows</td></tr>
+<tr><td>32B-FP8 full harness</td><td>1/5 = 20%</td><td>109.2 s</td><td><strong>4/5 aborted on context overflow</strong></td></tr>
+<tr><td>32B-FP8 no-mem</td><td>0/5</td><td>—</td><td>Spurious result; mostly early abnormal termination</td></tr>
 </tbody></table>
-<p class="note">核心结论：本次测量中，harness 没有显示出收益。但 n=5 时 20% 与 40% 在统计上不可区分——95% 置信区间约 ±33pp。所以正确的表述是「未观察到提升」，不是「harness 有害」。</p>
+<p class="note">Core finding: no harness gain was observed in this measurement. But at n=5, 20% and 40% are statistically indistinguishable — the 95% CI is roughly ±33pp. The correct statement is "no gain observed," not "harness is harmful."</p>
 
-<h2>3. 三个问题，逐个回答</h2>
+<h2>3. Three questions, three answers</h2>
 
-<h3>Q1：有 harness 有没有提升？</h3>
-<p>在这次测量里没有。direct 基线 40% 反而高于两种 full harness（均 20%）。但单侧检验 p≈0.26，统计上不显著。能站得住的是两点：一是我们的 direct 基线复现与论文一致（论文 Table 3 报告 π_RLinf 约 50%，我们 40%±20%），说明基线可信；二是「本任务、5 seeds 规模下未观察到 harness 收益」这个否定结论本身是有信息量的。</p>
+<h3>Q1: Did the harness help?</h3>
+<p>Not in this measurement. The direct baseline at 40% actually exceeded both full-harness configurations (20%). But the one-sided p ≈ 0.26 — not significant. Two things do hold: our direct baseline reproduces the paper (paper Table 3 reports π_RLinf ≈ 50%, we measured 40% ± 20%), so the baseline is credible; and the negative conclusion itself is informative at this task / 5-seed scale.</p>
 
-<h3>Q2：planner 从 8B 换成量化 32B 有没有提升？</h3>
-<p>没有，而且有新代价。成功率持平（20% vs 20%），但 32B-FP8 单集耗时 109s（8B 78s，慢约 40%），且 4/5 集因上下文超限中断。根因不是 32B 能力差：Qwen2.5-VL 的 tokenizer 对图像编码的 token 数比 Qwen3-VL 更大，同 episode 累计输入约 20 万 tokens / 9 轮（8B 约 19.6 万 / 12 轮），更早撞上 32768 上下文上限。这是<strong>工程可修复问题</strong>（图像降采样 / 更长上下文 / KV 压缩），不是能力天花板。</p>
+<h3>Q2: Did a stronger planner (8B → quantized 32B) help?</h3>
+<p>No, with new costs. Success was flat (20% vs 20%), but 32B-FP8 took 109 s per episode (8B: 78 s, ~40% slower) and 4/5 episodes aborted on context overflow. The root cause is not 32B capability: Qwen2.5-VL's tokenizer encodes images into more tokens than Qwen3-VL, so the same episode accumulated ~200K input tokens / 9 rounds (8B: ~196K / 12 rounds), hitting the 32,768 context limit earlier. This is an <strong>engineering-fixable issue</strong> (image downsampling, longer context, KV compression), not a capability ceiling.</p>
 
-<h3>Q3：memory 层贡献？</h3>
-<p>本次未测出正贡献。8B no-mem（40%）≥ 8B full（20%）；32B no-mem 的 0% 不可靠（多集在 1–6 轮就异常终止）。论文 Table 5 报告 memory 贡献 +6.5pp（zero-shot 72.6% → full 78.5%），在我们的单任务 × 5 seeds 中没能复现。</p>
+<h3>Q3: Any contribution from memory?</h3>
+<p>None measured. 8B no-mem (40%) ≥ 8B full (20%); the 32B no-mem 0% is unreliable (several episodes terminated at rounds 1–6). The paper's Table 5 reports +6.5pp from memory (zero-shot 72.6% → full 78.5%), which we could not reproduce in a single task × 5 seeds.</p>
 
-<h2>4. 过程中的工程事实（比结果更值得记）</h2>
+<h2>4. Engineering facts more valuable than the results</h2>
 <ul>
-<li><strong>Qwen2.5-VL 官方 chat template 不含 tools 段</strong>。直接接 RPent 时模型把工具调用写成 markdown 文本，<code>tool_calls=0</code>，harness 完全无法调用 primitive。我们把官方视觉模板与 hermes 工具调用模板合成，写回模型目录的 <code>tokenizer_config.json</code>（原版有备份），修复后 tool_calls 正常。</li>
-<li><strong>32B FP8 单卡显存边界</strong>：权重约 33G，KV cache FP8 + <code>gpu-memory-utilization 0.97</code> 时 KV 池约 4.2G（34,432 tokens）可用。BF16 双卡 TP 方案与 RPent 三个服务无法共存，已放弃。</li>
-<li><strong>planner 默认每轮请求 8192 输出 token</strong>，与多模态长提示叠加是 400 崩溃主因；降到 4096 后 episode 长度恢复到 8–10 轮。</li>
-<li><strong>每集 harness episode 平均约 15.7 万 input tokens / 1411 output tokens</strong>——成本集中在「复述历史」，不在「思考」。这条对做 memory 的人是个提醒：memory 不是免费的。</li>
+<li><strong>Qwen2.5-VL's official chat template has no tools section.</strong> Connected directly to RPent, the model wrote tool calls as markdown and <code>tool_calls=0</code>, so no primitive was ever invoked. We merged the official visual template with a hermes tool-call section into <code>tokenizer_config.json</code> (original backed up). After the fix, tool_calls worked.</li>
+<li><strong>32B FP8 single-card memory boundary:</strong> weights ~33 GB, and with FP8 KV cache + <code>gpu-memory-utilization 0.97</code> the KV pool is ~4.2 GB (34,432 tokens). The BF16 two-card TP plan could not coexist with RPent's three services and was abandoned.</li>
+<li><strong>The planner requested 8,192 output tokens per round by default</strong>; combined with long multimodal prompts this caused the 400 errors. Reducing to 4,096 restored episode length to 8–10 rounds.</li>
+<li><strong>Each harness episode averaged ~157K input tokens / 1,411 output tokens</strong> — cost goes into "repeating history," not "thinking." A reminder for anyone building memory: memory is not free.</li>
 </ul>
 
-<h2>5. 怎么写「没测出来」</h2>
-<p>否定结论最容易被写成「实验失败」。但我们倾向于把它拆成三件事分开说：</p>
+<h2>5. How to write a null result</h2>
+<p>Null results are often written as "the experiment failed." We prefer to split them into three separate statements:</p>
 <ol>
-<li><strong>链路是否验证通过</strong>：通过。包括 32B-FP8 planner 在内的服务编排全通。</li>
-<li><strong>基线是否可信</strong>：可信。direct 40% 与论文 50% 在误差范围内。</li>
-<li><strong>目标结论是否测出</strong>：没有。原因是 n=5 太小 + 上下文瓶颈未解，不是方法本身有问题。</li>
+<li><strong>Was the pipeline validated?</strong> Yes — service orchestration, including the 32B-FP8 planner, worked end to end.</li>
+<li><strong>Was the baseline credible?</strong> Yes — direct 40% is within error of the paper's 50%.</li>
+<li><strong>Was the target conclusion measured?</strong> No — because n=5 is too small and the context bottleneck is unresolved, not because the method is broken.</li>
 </ol>
-<p>下一步很清楚：先给 Qwen2.5-VL 加 <code>min_pixels/max_pixels</code> 图像降采样、或让 planner 每 N 轮丢弃早期截图，消除上下文瓶颈后重测；再把样本扩到 2–3 个 suite × 10 seeds。在此之前，任何「harness 有效/无效」的强结论都是过度的。</p>
-<p class="note">系列下一篇我们换一个更细的视角：同样是工程问题，32B 的工具调用模板到底是怎么坏的，以及它为什么值得单独写一篇。</p>
+<p>Next steps are clear: add <code>min_pixels/max_pixels</code> image downsampling for Qwen2.5-VL or have the planner drop early screenshots every N rounds, then retest after removing the context bottleneck; and scale to 2–3 suites × 10 seeds. Until then, any strong claim that the harness "works" or "doesn't work" is overreach.</p>
+<p class="note">The next post zooms in further: a dedicated write-up on exactly how the 32B tool-call template broke and why it deserves its own page.</p>
 
             <a href="../index.html" class="back-link">返回主页 / Back to Home</a>
         </article>

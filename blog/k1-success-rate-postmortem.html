@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>成功率为什么是 0：一次 VLA 操作任务的四层归因</title>
+    <title>Why Success Rate Was Zero: A Four-Layer Postmortem of a VLA Manipulation Task</title>
     <style>
 :root{--primary-color:#2c3e50;--secondary-color:#3498db;--accent-color:#e74c3c;--light-color:#f9f9f9;--dark-color:#333;--gray-color:#7f8c8d;--border-radius:8px;--transition:all .3s ease}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -46,82 +46,82 @@ footer{text-align:center;color:var(--gray-color);padding:30px 20px;font-size:.85
 <body>
     <header>
         <div class="container">
-            <div class="series">系列一 · VLA 评测踩坑实录（1/3）</div>
-            <h1>成功率为什么是 0：一次 VLA 操作任务的四层归因</h1>
+            <div class="series">Series 1 · VLA Evaluation Field Notes (1/3)</div>
+            <h1>Why Success Rate Was Zero: A Four-Layer Postmortem of a VLA Manipulation Task</h1>
             <div class="subtitle">Liang Zhang · Data Simulation Platform</div>
             <div class="meta">2026-11-26</div>
-            <div class="tags"><span class="tag">VLA</span><span class="tag">Libero</span><span class="tag">失败分析</span><span class="tag">视频</span></div>
+            <div class="tags"><span class="tag">VLA</span><span class="tag">LIBERO</span><span class="tag">Failure Analysis</span><span class="tag">Video</span></div>
         </div>
     </header>
     <div class="container">
         <article>
-            <p class="intro">72 个 episode 全部因调用预算耗尽而终止，一次都没有触发原生成功。把轨迹拆开看，问题不在模型能力，而在四层叠加的工程与策略缺陷。</p>
+            <p class="intro">All 72 episodes terminated by exhausting the call budget, and none ever triggered native success. Breaking down the trajectories reveals four stacked engineering and policy failures, not a single capability gap.</p>
             
-<h2>0. 先看两段视频</h2>
-<p>同一任务、同一个仿真环境。左边是 VLA 规划器在 60 次调用预算下的实际表现，右边是手写一个 20 行的脚本专家。两段都来自真实录制，不是示意图。</p>
+<h2>0. Two clips first</h2>
+<p>Same task, same simulator. On the left, the VLA planner under a 60-call budget. On the right, a hand-written scripted oracle. Both are real recordings, not illustrations.</p>
 <div class="video-grid">
   <figure><video controls playsinline preload="metadata" poster="videos/k1_failure_keyframe.jpg" src="videos/k1_failure_vlm60.mp4"></video>
-    <figcaption><strong>失败案例 · Qwen3-VL-8B + harness，60 次调用预算。</strong>机械臂顶着桌面反复下发同一条下压指令，最后 45 次调用全是 <code>move_relative dz=-0.03</code>。</figcaption></figure>
+    <figcaption><strong>Failure · Qwen3-VL-8B + harness, 60-call budget.</strong> The arm presses against the table, repeating the same downward command. The last 45 calls are all <code>move_relative dz=-0.03</code>.</figcaption></figure>
   <figure><video controls playsinline preload="metadata" poster="videos/k1_success_keyframe.jpg" src="videos/k1_success_oracle.mp4"></video>
-    <figcaption><strong>成功案例 · 脚本专家。</strong>沿碗沿偏移 2.8cm、下降、闭合、抬起——总共不到 10 次原子动作。</figcaption></figure>
+    <figcaption><strong>Success · scripted oracle.</strong> Offset 2.8 cm along the bowl rim, descend, close, lift — fewer than ten atomic actions in total.</figcaption></figure>
 </div>
-<p class="note">结论先行：失败不是「差一点」，而是四个独立问题叠在一起。加大预算只会把空转拉长——从 20 次提到 60 次，成功率仍是 0。</p>
+<p class="note">Bottom line: the failure was not "close but not quite." Four independent problems stacked up. Increasing the budget only makes the stalling last longer — from 20 calls to 60, success rate stayed at zero.</p>
 
-<h2>1. 实验设置：C0–C5 是工具集分档，不是难度等级</h2>
-<p>任务是 LIBERO-PRO <code>libero_spatial</code> 的 task 0：<em>pick up the black bowl between the plate and the ramekin and place it on the plate</em>。所有条件共用同一个模型、同一批 case、同一套执行器、同样 20 次调用预算，唯一变量是暴露给模型的工具白名单。</p>
-<table><thead><tr><th>编号</th><th>名称</th><th>工具</th><th>要验证什么</th></tr></thead><tbody>
-<tr><td><strong>C0</strong></td><td>纯 RGB 基线</td><td>7 个，无测距</td><td>只给动作接口，模型还能不能动</td></tr>
-<tr><td><strong>C1</strong></td><td>精简 K1（主条件）</td><td>C0 + <code>measure_depth</code>，8 个</td><td>只加一个测距工具是否就够</td></tr>
-<tr><td><strong>C2 / C3</strong></td><td>拆件对照</td><td>分别去掉 <code>move_toward</code> / <code>inspect_crop</code></td><td>哪个接口最关键</td></tr>
-<tr><td><strong>C4 / C5</strong></td><td>复杂度梯度</td><td>14 个 / 官方全集 23 个</td><td>工具越多，小模型是否越瘫痪</td></tr>
-<tr><td><strong>C6</strong></td><td>去历史图像记忆</td><td>8 个，<code>history_image_rounds=0</code></td><td>记忆是否必要</td></tr>
+<h2>1. Setup: C0–C5 are tool-set tiers, not difficulty levels</h2>
+<p>Task: LIBERO-PRO <code>libero_spatial</code> task 0 — <em>pick up the black bowl between the plate and the ramekin and place it on the plate</em>. Every condition shares the same model, cases, executor and 20-call budget. The only variable is the tool whitelist.</p>
+<table><thead><tr><th>ID</th><th>Name</th><th>Tools</th><th>Question</th></tr></thead><tbody>
+<tr><td><strong>C0</strong></td><td>RGB baseline</td><td>7, no depth sensing</td><td>Can the model act with only motion primitives?</td></tr>
+<tr><td><strong>C1</strong></td><td>Compact K1 (main)</td><td>C0 + <code>measure_depth</code>, 8</td><td>Is one depth tool enough?</td></tr>
+<tr><td><strong>C2 / C3</strong></td><td>Ablations</td><td>Remove <code>move_toward</code> / <code>inspect_crop</code></td><td>Which interface is critical?</td></tr>
+<tr><td><strong>C4 / C5</strong></td><td>Complexity gradient</td><td>14 / full set of 23</td><td>Do more tools paralyze a small model?</td></tr>
+<tr><td><strong>C6</strong></td><td>No image memory</td><td>8, <code>history_image_rounds=0</code></td><td>Is history necessary?</td></tr>
 </tbody></table>
-<p>C0 → C1 是干净的单变量对照：只差一个 <code>measure_depth</code>。这个设计后来救了我们——不然根本无法判断是测距工具的错，还是模型本身的问题。</p>
+<p>C0 → C1 is a clean single-variable comparison: the only difference is <code>measure_depth</code>. That design saved us later — without it, we could not tell whether the depth tool or the model itself was at fault.</p>
 
-<h2>2. 四层归因</h2>
+<h2>2. Four layers of failure</h2>
 
-<h3>① 71.8% 的物理步没有产生任何位移</h3>
-<p>8B + C1 的 8 个 case，1590 个 native step 里有 <strong>1142 步（71.8%）TCP 位移小于 0.5mm</strong>。机械臂顶着桌面或碗壁，模型还在发同一条「再往下 3 厘米」。</p>
-<pre>case     空转步 / 总步    占比
+<h3>① 71.8% of physical steps produced no motion</h3>
+<p>Across the 8 cases of 8B + C1, <strong>1,142 of 1,590 native steps (71.8%) had TCP displacement under 0.5 mm</strong>. The arm was stuck against the table or the bowl wall while the model kept issuing "move down 3 cm."</p>
+<pre>case     idle / total    share
 t0s0     176 / 266       66%
 t0s1     152 / 250       61%
 t1s0      26 / 64        41%
 t1s1     188 / 214       88%
 t2s0     138 / 166       83%
 t3s1     141 / 178       79%</pre>
-<p>把预算从 20 提到 60 重跑 t0s0：走了 600 步打满 horizon，其中 <strong>573 步空转（95.5%）</strong>，<code>low_progress_streak</code> 一路涨到 45。工具其实一直在告诉它：<code>status=undertracking, recovery_hint=change approach or retreat</code>——模型不读这个反馈。</p>
-<p class="note">这条最重要：在评测里，「预算不足」和「策略失效」是两种完全不同的病。用更多预算去治策略失效，只会让失败更慢。</p>
+<p>Raising the budget from 20 to 60 on t0s0: 600 steps hit the horizon, of which <strong>573 were idle (95.5%)</strong> and <code>low_progress_streak</code> climbed to 45. The tool was telling it: <code>status=undertracking, recovery_hint=change approach or retreat</code> — the model ignored it.</p>
+<p class="note">This is the most important lesson: in evaluation, "insufficient budget" and "failed policy" are different diseases. More budget cannot cure a failed policy; it only makes failure slower.</p>
 
-<h3>② 坐标符号搞反：把夹爪压到桌面以下 10cm</h3>
+<h3>② The Z sign was inverted: pushing the gripper 10 cm below the table</h3>
 <ol>
-<li><code>measure_depth([256,256])</code> 返回 P1 = <code>(-0.008, 0.133, 0.901)</code>，附 <code>delta_from_tcp = (+0.203, +0.148, -0.274)</code>；</li>
-<li>模型接着调 <code>move_toward(P1, offset={dz:-0.1})</code>，理由写着「从上方接近」；</li>
-<li><code>move_toward</code> 的语义是<strong>目标 = 测量点 + offset</strong>，世界 Z 轴向上 → 目标 z = 0.801，<strong>比桌面还低 10cm</strong>；</li>
-<li>机械臂物理上到不了，于是顶死、空转、耗尽预算。</li>
+<li><code>measure_depth([256,256])</code> returned P1 = <code>(-0.008, 0.133, 0.901)</code> with <code>delta_from_tcp = (+0.203, +0.148, -0.274)</code>;</li>
+<li>The model called <code>move_toward(P1, offset={dz:-0.1})</code>, reasoning "approach from above";</li>
+<li><code>move_toward</code> means <strong>target = measured point + offset</strong>, with world Z pointing up → target z = 0.801, <strong>10 cm below the table</strong>;</li>
+<li>The arm physically could not reach it, so it stalled and burned the budget.</li>
 </ol>
-<p>同一个 case 里还有 2 次调用被拒：<code>Each translation component must be within +/-0.03 m</code>——模型要 -0.1，单步上限只有 0.03，纯浪费预算。这类错误不需要更聪明的模型，只需要在工具 docstring 里把坐标系和符号约定写清楚。</p>
+<p>Two more calls were rejected in the same case: <code>Each translation component must be within +/-0.03 m</code> — the model asked for -0.1 against a 0.03 step limit. Pure waste. This needs no smarter model; it needs the coordinate convention written into the tool docstring as an interface contract.</p>
 
-<h3>③ 夹爪开口 8cm &lt; 碗直径 11.2cm，必须夹碗沿</h3>
-<p>从仿真里量出来的硬约束：两指垫间距最大 <strong>0.080m</strong>，<code>akita_black_bowl</code> 直径 <strong>0.112m</strong>。夹爪包不住碗身，只能从碗沿夹。脚本专家的正确姿势是 TCP 沿世界 Y 偏移 <strong>0.028m</strong>、停在碗沿高度，让一个指垫在碗内、一个在碗外，再闭合。</p>
-<p>这 2.8cm 的偏移，模型既没有先验、也没法在 3cm 步长下试出来。它属于「环境物理约束」，不是「推理能力」——VLA 模型从 RGB 图像里看不出夹爪和碗的精确尺寸关系。</p>
+<h3>③ Gripper opening 8 cm &lt; bowl diameter 11.2 cm: the rim is the only option</h3>
+<p>Measured hard constraints: max finger-pad gap <strong>0.080 m</strong>, <code>akita_black_bowl</code> diameter <strong>0.112 m</strong>. The gripper cannot enclose the bowl; it must grip the rim. The oracle's correct pose offsets TCP by <strong>0.028 m</strong> along world Y at rim height, putting one pad inside and one outside before closing.</p>
+<p>That 2.8 cm offset is neither prior knowledge nor discoverable at a 3 cm step size. It belongs to "environment physics," not "reasoning" — a VLA model cannot infer precise gripper–bowl dimensions from RGB.</p>
 
-<h3>④ 从头到尾没进入「抓取」阶段</h3>
-<p>C1 的 8 个 case 调用构成高度雷同：<strong>1 次 move_toward（接近）+ 13~16 次 move_relative（微调）</strong>，<code>set_gripper</code> 只调用 1~2 次，<code>done</code> 0 次。8 个 case 里只有 3 个在张开后重新闭合过，其余 5 个<strong>连一次抓取动作都没做</strong>。</p>
-<p>不是「抓了但没抓稳」，是根本没走到抓取那一步。</p>
+<h3>④ The grasp phase was never entered</h3>
+<p>The 8 C1 cases had nearly identical call patterns: <strong>1 move_toward (approach) + 13–16 move_relative (micro-adjustments)</strong>, <code>set_gripper</code> called once or twice, <code>done</code> zero times. Only 3 of 8 cases ever re-closed the gripper after opening; the other 5 <strong>never performed a single grasp</strong>.</p>
+<p>Not "grasped but dropped" — the policy never got to grasping at all.</p>
 
-<h2>3. 环境本身能成功：脚本专家 2/2</h2>
-<p>为了把「环境不可解」和「模型策略不行」分开，我们写了 <code>oracle_demo.py</code>，直接调用 primitive 完成接近→下降→闭合→抬起→搬运→释放。2 个 case 全部成功。这条对照把锅明确扣在了策略层：harness 给出的测量是对的，执行器是好的，卡住的是模型自己没有任务级策略。</p>
+<h2>3. The environment is solvable: oracle 2/2</h2>
+<p>To separate "environment unsolvable" from "policy inadequate," we wrote <code>oracle_demo.py</code> to call primitives directly: approach → descend → close → lift → transport → release. Both cases succeeded. The harness measurements were correct and the executor worked; what was missing was the task-level policy.</p>
 
-<h2>4. 我的判断：这类失败应该怎么报</h2>
-<p>很多 VLA 评测报告只写一个成功率数字。但 0% 背后至少有三种完全不同的原因——环境不可解、工具接口有坑、策略缺失。只报数字会让后续所有优化都变成猜。</p>
-<p>这次我们做的事，本质上是在给失败建立可观测性：</p>
+<h2>4. How this kind of failure should be reported</h2>
+<p>Many VLA reports publish a single success-rate number. But a 0% has at least three distinct causes — unsolvable environment, tool-interface traps, and policy absence. Reporting only the number turns every subsequent optimization into guesswork.</p>
+<p>What we added was observability into failure:</p>
 <ul>
-<li><strong>逐步记录 TCP 位移</strong>，区分「在动但没进展」和「不动」；</li>
-<li><strong>记录调用构成</strong>（接近/微调/抓取/结束各几次），看策略走没走到关键阶段；</li>
-<li><strong>用脚本专家做可解性上界</strong>，把环境问题从模型问题里剥离；</li>
-<li><strong>把工具 docstring 里的坐标约定当接口契约测</strong>，不要指望模型自己猜。</li>
+<li><strong>Log TCP displacement per step</strong> to distinguish "moving but no progress" from "not moving";</li>
+<li><strong>Log call composition</strong> (approach / adjust / grasp / finish) to see whether the policy reached key stages;</li>
+<li><strong>Run a scripted oracle</strong> as a solvability upper bound, separating environment issues from model issues;</li>
+<li><strong>Treat coordinate conventions in tool docstrings as testable contracts</strong>, not something the model should guess.</li>
 </ul>
-<p class="note">下一篇我们换一个尺度：同样是失败分析，但看的是「harness 到底有没有用」这个更容易被过度解读的问题。</p>
+<p class="note">Next post: a different scale of the same question — does the harness actually help? That is an easier number to overinterpret.</p>
 
             <a href="../index.html" class="back-link">返回主页 / Back to Home</a>
         </article>
