@@ -1,62 +1,79 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Why Success Rate Was Zero: A Four-Layer Postmortem of a VLA Manipulation Task</title>
-    <style>
-:root{--primary-color:#2c3e50;--secondary-color:#3498db;--accent-color:#e74c3c;--light-color:#f9f9f9;--dark-color:#333;--gray-color:#7f8c8d;--border-radius:8px;--transition:all .3s ease}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Four Failure Modes in a VLA Manipulation Rollout | Liang Zhang</title>
+<style>
+:root{--bg:#070b14;--bg2:#0d1526;--panel:#101a2e;--panel2:#13203a;--line:#1f3352;--cyan:#22d3ee;--blue:#3b82f6;--violet:#8b5cf6;--text:#e2e8f0;--muted:#94a3b8;--glow:rgba(34,211,238,.25)}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Georgia',serif;line-height:1.8;color:var(--dark-color);background-color:var(--light-color)}
-.container{max-width:900px;margin:0 auto;padding:40px 20px}
-header{background-color:var(--primary-color);color:#fff;padding:56px 0;text-align:center}
-h1{font-size:2.2rem;margin-bottom:16px;font-weight:700;line-height:1.4}
-.subtitle,.series{font-size:1rem;color:rgba(255,255,255,.88)}
-.series{display:inline-block;margin-bottom:14px;padding:5px 14px;border:1px solid rgba(255,255,255,.4);border-radius:20px;font-size:.85rem}
-.meta{font-size:.85rem;color:rgba(255,255,255,.7);margin-top:12px}
-article{background:#fff;border-radius:var(--border-radius);box-shadow:0 5px 15px rgba(0,0,0,.05);padding:44px;margin-top:-40px;position:relative;z-index:1}
-article>p.intro{font-size:1.08rem;color:#34495e;background:#f4f9fd;border-left:4px solid var(--secondary-color);padding:18px 22px;border-radius:0 6px 6px 0;margin:0 0 34px}
-h2{font-size:1.65rem;color:var(--primary-color);margin-top:44px;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--secondary-color)}
-h3{font-size:1.25rem;color:var(--primary-color);margin-top:30px;margin-bottom:12px}
-p{margin-bottom:16px}
-ul,ol{margin:0 0 18px 26px}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;line-height:1.75;color:var(--text);background:var(--bg);background-image:radial-gradient(circle at 15% 0%,rgba(34,211,238,.09),transparent 42%),radial-gradient(circle at 85% 8%,rgba(139,92,246,.10),transparent 40%)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(148,163,184,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.container{max-width:960px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,11,20,.78);border-bottom:1px solid var(--line)}
+.topbar .container{display:flex;justify-content:space-between;align-items:center;padding-top:14px;padding-bottom:14px}
+.brand{color:#fff;text-decoration:none;font-weight:700;letter-spacing:.5px}
+.brand .dot{color:var(--cyan)}
+.topbar a.back{color:var(--muted);text-decoration:none;font-size:.9rem;transition:color .2s}
+.topbar a.back:hover{color:var(--cyan)}
+header.hero{padding:56px 0 0}
+.hero-inner{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(145deg,var(--panel),var(--bg2));box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 0 1px rgba(34,211,238,.05) inset}
+.hero-text{padding:42px 44px 30px}
+.series{display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;padding:6px 14px;border:1px solid rgba(34,211,238,.4);border-radius:999px;color:var(--cyan);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;background:rgba(34,211,238,.06)}
+.series::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+h1{font-size:2.35rem;line-height:1.25;margin-bottom:14px;font-weight:750;letter-spacing:-.02em;background:linear-gradient(100deg,#fff 20%,var(--cyan) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{font-size:1.05rem;color:var(--muted);max-width:720px}
+.tags{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px}
+.tag{padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(59,130,246,.08);color:#93c5fd;font-size:.76rem;letter-spacing:.02em}
+.hero-figure{margin:0;border-top:1px solid var(--line);position:relative;background:#0a1120}
+.hero-figure img{width:100%;max-height:340px;object-fit:contain;display:block;padding:22px 30px}
+.hero-figure figcaption{padding:12px 30px 18px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line)}
+article{margin:34px 0 60px;padding:44px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(16,26,46,.92),rgba(10,16,30,.92));box-shadow:0 18px 50px rgba(0,0,0,.35)}
+article>p.intro{font-size:1.1rem;color:#cbd5e1;background:rgba(34,211,238,.06);border-left:3px solid var(--cyan);padding:18px 22px;border-radius:0 10px 10px 0;margin-bottom:34px}
+h2{font-size:1.5rem;color:#fff;margin:44px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line);position:relative}
+h2::before{content:'';position:absolute;left:0;bottom:-1px;width:54px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+h3{font-size:1.18rem;color:var(--cyan);margin:30px 0 12px}
+p{margin-bottom:16px;color:#cbd5e1}
+ul,ol{margin:0 0 18px 24px;color:#cbd5e1}
 li{margin-bottom:8px}
-strong{color:var(--primary-color)}
-code{background:#f1f3f5;color:#c0392b;padding:2px 6px;border-radius:4px;font-family:Consolas,Monaco,monospace;font-size:.9em}
-pre{background:#2c3e50;color:#ecf0f1;padding:20px;border-radius:6px;overflow-x:auto;margin:18px 0 24px;font-family:Consolas,Monaco,monospace;font-size:.88rem;line-height:1.6}
+strong{color:#fff}
+code{background:rgba(139,92,246,.13);color:#c4b5fd;padding:2px 6px;border-radius:5px;font-family:'SFMono-Regular',Consolas,Monaco,monospace;font-size:.9em}
+pre{background:#060a12;border:1px solid var(--line);color:#a5f3fc;padding:20px;border-radius:10px;overflow-x:auto;margin:18px 0 24px;font-family:'SFMono-Regular',Consolas,Monaco,monospace;font-size:.85rem;line-height:1.6}
 pre code{background:none;color:inherit;padding:0}
-table{width:100%;border-collapse:collapse;margin:18px 0 26px;font-size:.94rem}
-th,td{border:1px solid #dfe6e9;padding:10px 12px;text-align:left;vertical-align:top}
-th{background:#eaf2f8;color:var(--primary-color);font-weight:700}
-tr:nth-child(even) td{background:#fafbfc}
-p.note{background:#fff8e1;border-left:4px solid #f39c12;padding:14px 18px;border-radius:0 6px 6px 0;color:#5d4c20;margin:20px 0}
+table{width:100%;border-collapse:collapse;margin:18px 0 26px;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:rgba(59,130,246,.12);color:#fff;font-weight:650}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+p.note{background:rgba(245,158,11,.08);border-left:3px solid #f59e0b;padding:14px 18px;border-radius:0 10px 10px 0;color:#fde68a;margin:20px 0}
 .video-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:22px 0 30px}
 .video-grid.one{grid-template-columns:1fr}
-.video-grid figure{margin:0;background:#fafbfc;border:1px solid #e8ecef;border-radius:8px;padding:12px}
-.video-grid video{width:100%;display:block;border-radius:5px;background:#000}
-.video-grid figcaption{font-size:.88rem;color:var(--gray-color);margin-top:10px;line-height:1.6}
-.tags{margin-top:8px}
-.tag{display:inline-block;background:#e3f2fd;color:#1976d2;padding:4px 12px;border-radius:12px;font-size:.78rem;margin-right:8px}
-.back-link{display:inline-block;margin-top:40px;padding:10px 20px;background-color:var(--secondary-color);color:#fff;text-decoration:none;border-radius:4px;transition:var(--transition)}
-.back-link:hover{background-color:var(--primary-color)}
-footer{text-align:center;color:var(--gray-color);padding:30px 20px;font-size:.85rem}
-@media(max-width:700px){.video-grid{grid-template-columns:1fr}article{padding:26px 20px}h1{font-size:1.7rem}}
+.video-grid figure{margin:0;background:#0a1120;border:1px solid var(--line);border-radius:12px;padding:12px}
+.video-grid video{width:100%;display:block;border-radius:8px;background:#000}
+.video-grid figcaption{font-size:.85rem;color:var(--muted);margin-top:10px;line-height:1.6}
+.back-link{display:inline-flex;align-items:center;gap:8px;margin-top:36px;padding:11px 22px;background:linear-gradient(100deg,var(--cyan),var(--blue));color:#04121c;text-decoration:none;border-radius:8px;font-weight:650;transition:transform .2s,box-shadow .2s}
+.back-link:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--glow)}
+footer{text-align:center;color:var(--muted);padding:28px 20px 44px;font-size:.82rem;border-top:1px solid var(--line)}
+@media(max-width:760px){.video-grid{grid-template-columns:1fr}article{padding:26px 20px}h1{font-size:1.7rem}.hero-text{padding:30px 24px}}
 </style>
 </head>
 <body>
-    <header>
-        <div class="container">
-            <div class="series">Series 1 · VLA Evaluation Field Notes (1/3)</div>
-            <h1>Why Success Rate Was Zero: A Four-Layer Postmortem of a VLA Manipulation Task</h1>
-            <div class="subtitle">Liang Zhang · Data Simulation Platform</div>
-            <div class="meta">2026-11-26</div>
-            <div class="tags"><span class="tag">VLA</span><span class="tag">LIBERO</span><span class="tag">Failure Analysis</span><span class="tag">Video</span></div>
-        </div>
-    </header>
-    <div class="container">
-        <article>
-            <p class="intro">All 72 episodes terminated by exhausting the call budget, and none ever triggered native success. Breaking down the trajectories reveals four stacked engineering and policy failures, not a single capability gap.</p>
-            
+<div class="topbar"><div class="container">
+  <a class="brand" href="../index.html">Liang<span class="dot">.</span>Zhang</a>
+  <a class="back" href="../index.html">← All posts</a>
+</div></div>
+<header class="hero"><div class="container"><div class="hero-inner">
+  <div class="hero-text">
+    <div class="series">VLA Evaluation Field Notes · 01 / 03</div>
+    <h1>Four Failure Modes in a VLA Manipulation Rollout</h1>
+    <p class="subtitle">From idle motion to coordinate conventions: a layered diagnosis of a LIBERO pick-and-place task</p>
+    <div class="tags"><span class="tag">VLA</span><span class="tag">LIBERO</span><span class="tag">Failure Analysis</span><span class="tag">Video</span></div>
+  </div>
+  <figure class="hero-figure"><img src="images/openvla_model.png" alt="Four Failure Modes in a VLA Manipulation Rollout figure"><figcaption>OpenVLA architecture: image + language instruction → VLA backbone → 7-D robot action (Δx, Δθ, grip). Figure from Kim et al., OpenVLA, arXiv:2406.09246.</figcaption></figure>
+</div></div></header>
+<div class="container"><article>
+<p class="intro">This post dissects one VLA manipulation rollout layer by layer: motion execution, coordinate conventions, gripper geometry, and task-level policy. The point is not a single number but the observability needed to tell engineering faults apart from model limitations.</p>
+
 <h2>0. Two clips first</h2>
 <p>Same task, same simulator. On the left, the VLA planner under a 60-call budget. On the right, a hand-written scripted oracle. Both are real recordings, not illustrations.</p>
 <div class="video-grid">
@@ -123,9 +140,8 @@ t3s1     141 / 178       79%</pre>
 </ul>
 <p class="note">Next post: a different scale of the same question — does the harness actually help? That is an easier number to overinterpret.</p>
 
-            <a href="../index.html" class="back-link">Back to Home</a>
-        </article>
-    </div>
-    <footer>© 2026 Liang Zhang · Experiment notes reflect the measurements of each run</footer>
+<a href="../index.html" class="back-link">← Back to all posts</a>
+</article></div>
+<footer>© 2026 Liang Zhang · Data Simulation Platform · Experiment notes reflect the measurements of each run</footer>
 </body>
 </html>
