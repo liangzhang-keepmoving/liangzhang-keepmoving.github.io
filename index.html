@@ -683,6 +683,16 @@
         .blog-intro h3{color:#0f2c4d;margin-bottom:8px}
         .blog-intro p{color:#536579;margin:0}
         @media(max-width:768px){.blog-section-head .desc{display:none}.post-grid{grid-template-columns:1fr}}
+
+        /* Home page latest-post list with thumbnails */
+        .home-posts{list-style:none;padding-left:0}
+        .home-post{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;transition:transform .2s,box-shadow .2s}
+        .home-post:hover{transform:translateX(3px);box-shadow:0 5px 16px rgba(15,44,77,.10)}
+        .home-post img{width:104px;height:59px;object-fit:cover;border-radius:7px;flex-shrink:0;border:1px solid var(--line)}
+        .home-post .hp-body{flex:1;min-width:0}
+        .home-post .hp-body a{color:var(--secondary-color);text-decoration:none}
+        .home-post .hp-body p{margin:5px 0 0;color:#536579;font-size:.86rem;line-height:1.5}
+        @media(max-width:768px){.home-post img{width:84px;height:48px}}
     </style>
 </head>
 <body>
@@ -768,33 +778,69 @@
 
                     <div style="margin-top: 40px;">
                         <h3 style="color: var(--primary-color); margin-bottom: 20px;">Latest Blog Posts</h3>
-                        <ul style="list-style: none; padding-left: 0;">
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;"><span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span><a href="blog/k1-success-rate-postmortem.html" style="color: var(--secondary-color); text-decoration: none;"><strong>Four Failure Modes in a VLA Manipulation Rollout</strong></a> - A layered teardown of a LIBERO pick-and-place task: idle motion, coordinate conventions, gripper geometry and policy — with failure/success video.</li>
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;"><span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span><a href="blog/rpent-harness-ablation.html" style="color: var(--secondary-color); text-decoration: none;"><strong>Ablating the Harness: Five Configurations, Two Planners</strong></a> - Tool-layer scaffolding measured across five configurations and five seeds, with a null result written up and a context-bottleneck analysis.</li>
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;"><span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span><a href="blog/vla-toolcall-template-pitfall.html" style="color: var(--secondary-color); text-decoration: none;"><strong>Chat Template Configuration and the Vanishing tool_calls Field</strong></a> - A configuration case study: template merging, the hermes parser and the FP8 serving memory budget behind a missing tool-calls field.</li>
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
-                                <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/humanoid_robotics_technology.html" style="color: var(--secondary-color); text-decoration: none;"><strong>Humanoid Robotics Technology</strong></a> - Comprehensive analysis of humanoid robot technology stack, from hardware architecture to AI large models
+                        <ul class="home-posts">
+                            <li class="home-post">
+                                <a href="blog/k1-success-rate-postmortem.html"><img src="images/thumbs/01-failure-diagnosis.jpg" alt="Four Failure Modes in a VLA Manipulation Rollout" loading="lazy"></a>
+                                <div class="hp-body">
+                                    <a href="blog/k1-success-rate-postmortem.html"><strong>Four Failure Modes in a VLA Manipulation Rollout</strong></a>
+                                    <p>A layered teardown of a LIBERO pick-and-place task: idle motion, coordinate conventions, gripper geometry and policy — with failure/success video.</p>
+                                </div>
                             </li>
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
-                                <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/day3_ascend_npu_support.html" style="color: var(--secondary-color); text-decoration: none;"><strong>SGLang (Part 3): Ascend NPU Support</strong></a> - Analysis of SGLang's Ascend NPU backend architecture, optimization technologies, and performance benchmarking
+                            <li class="home-post">
+                                <a href="blog/rpent-harness-ablation.html"><img src="images/thumbs/02-harness-ablation.jpg" alt="Ablating the Harness: Five Configurations, Two Planners" loading="lazy"></a>
+                                <div class="hp-body">
+                                    <a href="blog/rpent-harness-ablation.html"><strong>Ablating the Harness: Five Configurations, Two Planners</strong></a>
+                                    <p>Tool-layer scaffolding measured across five configurations and five seeds, with a null result written up and a context-bottleneck analysis.</p>
+                                </div>
                             </li>
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
-                                <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/day2_technical_details.html" style="color: var(--secondary-color); text-decoration: none;"><strong>SGLang (Part 2): Technical Details</strong></a> - In-depth exploration of SGLang's core technical modules and implementation principles
+                            <li class="home-post">
+                                <a href="blog/vla-toolcall-template-pitfall.html"><img src="images/thumbs/03-toolcall-template.jpg" alt="Chat Template Configuration and the Vanishing tool_calls Field" loading="lazy"></a>
+                                <div class="hp-body">
+                                    <a href="blog/vla-toolcall-template-pitfall.html"><strong>Chat Template Configuration and the Vanishing tool_calls Field</strong></a>
+                                    <p>A configuration case study: template merging, the hermes parser and the FP8 serving memory budget behind a missing tool-calls field.</p>
+                                </div>
                             </li>
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
-                                <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/day1_sglang_overview.html" style="color: var(--secondary-color); text-decoration: none;"><strong>SGLang (Part 1): Overview</strong></a> - Comprehensive introduction to SGLang's development timeline, core features, architecture, and industry impact
+                            <li class="home-post">
+                                <a href="blog/humanoid_robotics_technology.html"><img src="images/thumbs/04-humanoid.jpg" alt="Humanoid Robotics Technology" loading="lazy"></a>
+                                <div class="hp-body">
+                                    <a href="blog/humanoid_robotics_technology.html"><strong>Humanoid Robotics Technology</strong></a>
+                                    <p>Comprehensive analysis of the humanoid robot technology stack, from hardware architecture to AI large models.</p>
+                                </div>
                             </li>
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
-                                <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/nvidia-groot-cosmos.html" style="color: var(--secondary-color); text-decoration: none;"><strong>NVIDIA GR00T and Cosmos</strong></a> - A practical guide to NVIDIA's physical AI stack: GR00T for humanoid robot control and Cosmos world foundation models, with architecture comparison and deployment best practices
+                            <li class="home-post">
+                                <a href="blog/day3_ascend_npu_support.html"><img src="images/thumbs/08-ascend-npu.jpg" alt="SGLang (Part 3): Ascend NPU Support" loading="lazy"></a>
+                                <div class="hp-body">
+                                    <a href="blog/day3_ascend_npu_support.html"><strong>SGLang (Part 3): Ascend NPU Support</strong></a>
+                                    <p>Analysis of SGLang's Ascend NPU backend architecture, optimization technologies, and performance benchmarking.</p>
+                                </div>
                             </li>
-                            <li style="margin-bottom: 15px; padding-left: 25px; position: relative;">
-                                <span style="position: absolute; left: 0; color: var(--secondary-color); font-weight: bold;">•</span>
-                                <a href="blog/npm-install-guide.html" style="color: var(--secondary-color); text-decoration: none;"><strong>Complete Guide to npm Installation</strong></a> - Detailed introduction to npm installation methods on different operating systems, including official installers, version management tools, and other approaches
+                            <li class="home-post">
+                                <a href="blog/day2_technical_details.html"><img src="images/thumbs/07-radix-attention.jpg" alt="SGLang (Part 2): Technical Details" loading="lazy"></a>
+                                <div class="hp-body">
+                                    <a href="blog/day2_technical_details.html"><strong>SGLang (Part 2): Technical Details</strong></a>
+                                    <p>In-depth exploration of SGLang's core technical modules and implementation principles.</p>
+                                </div>
+                            </li>
+                            <li class="home-post">
+                                <a href="blog/day1_sglang_overview.html"><img src="images/thumbs/06-sglang-overview.jpg" alt="SGLang (Part 1): Overview" loading="lazy"></a>
+                                <div class="hp-body">
+                                    <a href="blog/day1_sglang_overview.html"><strong>SGLang (Part 1): Overview</strong></a>
+                                    <p>Comprehensive introduction to SGLang's development timeline, core features, architecture, and industry impact.</p>
+                                </div>
+                            </li>
+                            <li class="home-post">
+                                <a href="blog/nvidia-groot-cosmos.html"><img src="images/thumbs/05-groot-cosmos.jpg" alt="NVIDIA GR00T and Cosmos" loading="lazy"></a>
+                                <div class="hp-body">
+                                    <a href="blog/nvidia-groot-cosmos.html"><strong>NVIDIA GR00T and Cosmos</strong></a>
+                                    <p>A practical guide to NVIDIA's physical AI stack: GR00T for humanoid robot control and Cosmos world foundation models, with architecture comparison and deployment best practices.</p>
+                                </div>
+                            </li>
+                            <li class="home-post">
+                                <a href="blog/npm-install-guide.html"><img src="images/thumbs/10-npm-install.jpg" alt="Complete Guide to npm Installation" loading="lazy"></a>
+                                <div class="hp-body">
+                                    <a href="blog/npm-install-guide.html"><strong>Complete Guide to npm Installation</strong></a>
+                                    <p>Detailed introduction to npm installation methods on different operating systems, including official installers, version management tools, and other approaches.</p>
+                                </div>
                             </li>
                         </ul>
                     </div>
