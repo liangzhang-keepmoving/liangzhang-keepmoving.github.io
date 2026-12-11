@@ -652,17 +652,26 @@
         .blog-section{margin:0 0 44px}
         .blog-section-head{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--line)}
         .blog-section-head .idx{
-            display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;
-            background:linear-gradient(135deg,#0891b2,#1668b8);color:#fff;font-weight:700;font-size:.85rem
+            display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;
+            background:linear-gradient(135deg,#0891b2,#1668b8);color:#fff;font-weight:700;font-size:.9rem;
+            box-shadow:0 4px 10px rgba(8,145,178,.28)
         }
+        .blog-section.series-sys .blog-section-head .idx{background:linear-gradient(135deg,#6366f1,#4338ca);box-shadow:0 4px 10px rgba(79,70,229,.28)}
+        .blog-section.series-tools .blog-section-head .idx{background:linear-gradient(135deg,#14b8a6,#0f766e);box-shadow:0 4px 10px rgba(13,148,136,.28)}
+        .blog-section.series-sys .blog-section-head{border-bottom-color:#c7d2fe}
+        .blog-section.series-tools .blog-section-head{border-bottom-color:#99f6e4}
         .blog-section-head h3{font-size:1.3rem;color:#0f2c4d;margin:0}
         .blog-section-head .desc{color:#6b7c8f;font-size:.85rem;margin-left:auto}
         .post-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
         .post-card{
             display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:11px;
-            padding:22px;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(15,44,77,.05);
+            padding:0;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 4px 14px rgba(15,44,77,.05);
             transition:transform .22s,border-color .22s,box-shadow .22s
         }
+        .post-thumb{display:block;width:100%;overflow:hidden;background:#eef6fb;border-bottom:1px solid var(--line)}
+        .post-thumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .4s}
+        .post-card:hover .post-thumb img{transform:scale(1.04)}
+        .post-card-body{display:flex;flex-direction:column;flex:1;padding:20px 22px 22px}
         .post-card:hover{transform:translateY(-4px);border-color:#7dd3fc;box-shadow:0 12px 28px rgba(15,44,77,.13)}
         .post-card .post-series{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:#0891b2;margin-bottom:10px;font-weight:650}
         .post-card h4{font-size:1.05rem;color:#0f2c4d;margin-bottom:10px;line-height:1.4}
@@ -810,7 +819,7 @@
                 </div>
 
                 <!-- Section 1: VLA Evaluation Field Notes -->
-                <div class="blog-section">
+                <div class="blog-section series-vla">
                     <div class="blog-section-head">
                         <span class="idx">01</span>
                         <h3>VLA Evaluation Field Notes</h3>
@@ -818,6 +827,7 @@
                     </div>
                     <div class="post-grid">
                         <a class="post-card" href="blog/k1-success-rate-postmortem.html">
+                            <div class="post-thumb"><img src="images/thumbs/01-failure-diagnosis.svg" alt="Four-layer failure diagnosis of a VLA rollout" loading="lazy"></div>
                             <div class="post-card-body">
                                 <div class="post-series">Field Notes · 01 / 03</div>
                                 <h4>Four Failure Modes in a VLA Manipulation Rollout</h4>
@@ -827,6 +837,7 @@
                             </div>
                         </a>
                         <a class="post-card" href="blog/rpent-harness-ablation.html">
+                            <div class="post-thumb"><img src="images/thumbs/02-harness-ablation.svg" alt="Five configurations and five seeds ablation" loading="lazy"></div>
                             <div class="post-card-body">
                                 <div class="post-series">Field Notes · 02 / 03</div>
                                 <h4>Ablating the Harness: Five Configurations, Two Planners</h4>
@@ -836,6 +847,7 @@
                             </div>
                         </a>
                         <a class="post-card" href="blog/vla-toolcall-template-pitfall.html">
+                            <div class="post-thumb"><img src="images/thumbs/03-toolcall-template.svg" alt="Chat template and the empty tool_calls field" loading="lazy"></div>
                             <div class="post-card-body">
                                 <div class="post-series">Field Notes · 03 / 03</div>
                                 <h4>Chat Template Configuration and the Vanishing tool_calls Field</h4>
@@ -848,30 +860,35 @@
                 </div>
 
                 <!-- Section 2: Systems &amp; Infrastructure -->
-                <div class="blog-section">
+                <div class="blog-section series-sys">
                     <div class="blog-section-head">
                         <span class="idx">02</span>
                         <h3>Systems &amp; Infrastructure</h3>
                         <span class="desc">4 posts · serving &amp; physical AI</span>
                     </div>
                     <div class="post-grid">
-                        <a class="post-card" href="blog/humanoid_robotics_technology.html"><div class="post-card-body">
+                        <a class="post-card" href="blog/humanoid_robotics_technology.html">
+                            <div class="post-thumb"><img src="images/thumbs/04-humanoid.svg" alt="Humanoid hardware, perception and embodied intelligence" loading="lazy"></div><div class="post-card-body">
                             <div class="post-series">Systems</div><h4>Humanoid Robotics Technology</h4>
                             <p>Hardware architecture, perception systems and embodied intelligence stacks across leading platforms.</p>
                             <div class="post-tags"><span>Robotics</span><span>Embodied AI</span></div><span class="go">Read post →</span></div></a>
-                        <a class="post-card" href="blog/nvidia-groot-cosmos.html"><div class="post-card-body">
+                        <a class="post-card" href="blog/nvidia-groot-cosmos.html">
+                            <div class="post-thumb"><img src="images/thumbs/05-groot-cosmos.svg" alt="NVIDIA GR00T and Cosmos physical AI stack" loading="lazy"></div><div class="post-card-body">
                             <div class="post-series">Systems</div><h4>NVIDIA GR00T and Cosmos</h4>
                             <p>The physical AI stack: GR00T for humanoid control and Cosmos world foundation models, with deployment notes.</p>
                             <div class="post-tags"><span>NVIDIA</span><span>Physical AI</span></div><span class="go">Read post →</span></div></a>
-                        <a class="post-card" href="blog/day1_sglang_overview.html"><div class="post-card-body">
+                        <a class="post-card" href="blog/day1_sglang_overview.html">
+                            <div class="post-thumb"><img src="images/thumbs/06-sglang-overview.svg" alt="SGLang framework overview" loading="lazy"></div><div class="post-card-body">
                             <div class="post-series">SGLang · 01</div><h4>SGLang: Overview</h4>
                             <p>Development timeline, core features, architecture and industry impact of the LLM serving framework.</p>
                             <div class="post-tags"><span>SGLang</span><span>LLM</span></div><span class="go">Read post →</span></div></a>
-                        <a class="post-card" href="blog/day2_technical_details.html"><div class="post-card-body">
+                        <a class="post-card" href="blog/day2_technical_details.html">
+                            <div class="post-thumb"><img src="images/thumbs/07-radix-attention.svg" alt="RadixAttention and SGLang internals" loading="lazy"></div><div class="post-card-body">
                             <div class="post-series">SGLang · 02</div><h4>SGLang: Technical Details</h4>
                             <p>RadixAttention, zero-overhead batching scheduler, prefill-decode decomposition and cache management.</p>
                             <div class="post-tags"><span>RadixAttention</span><span>Implementation</span></div><span class="go">Read post →</span></div></a>
-                        <a class="post-card" href="blog/day3_ascend_npu_support.html"><div class="post-card-body">
+                        <a class="post-card" href="blog/day3_ascend_npu_support.html">
+                            <div class="post-thumb"><img src="images/thumbs/08-ascend-npu.svg" alt="SGLang on Ascend NPU" loading="lazy"></div><div class="post-card-body">
                             <div class="post-series">SGLang · 03</div><h4>SGLang: Ascend NPU Support</h4>
                             <p>Backend architecture, optimization techniques and performance benchmarking on Ascend NPUs.</p>
                             <div class="post-tags"><span>Ascend NPU</span><span>Performance</span></div><span class="go">Read post →</span></div></a>
@@ -879,18 +896,20 @@
                 </div>
 
                 <!-- Section 3: Developer Tooling -->
-                <div class="blog-section">
+                <div class="blog-section series-tools">
                     <div class="blog-section-head">
                         <span class="idx">03</span>
                         <h3>Developer Tooling</h3>
                         <span class="desc">2 posts · workflow</span>
                     </div>
                     <div class="post-grid">
-                        <a class="post-card" href="blog/trae-agent-skills-guide.html"><div class="post-card-body">
+                        <a class="post-card" href="blog/trae-agent-skills-guide.html">
+                            <div class="post-thumb"><img src="images/thumbs/09-agent-skills.svg" alt="Agent skills structure and patterns" loading="lazy"></div><div class="post-card-body">
                             <div class="post-series">Tooling</div><h4>Agent Skills Guide</h4>
                             <p>Working with agent skills: structure, discovery and practical patterns in day-to development.</p>
                             <div class="post-tags"><span>Agent</span><span>Skills</span></div><span class="go">Read post →</span></div></a>
-                        <a class="post-card" href="blog/npm-install-guide.html"><div class="post-card-body">
+                        <a class="post-card" href="blog/npm-install-guide.html">
+                            <div class="post-thumb"><img src="images/thumbs/10-npm-install.svg" alt="npm installation across platforms" loading="lazy"></div><div class="post-card-body">
                             <div class="post-series">Tooling</div><h4>Complete Guide to npm Installation</h4>
                             <p>Installation methods across operating systems: official installers, version managers and alternatives.</p>
                             <div class="post-tags"><span>Node.js</span><span>npm</span></div><span class="go">Read post →</span></div></a>
