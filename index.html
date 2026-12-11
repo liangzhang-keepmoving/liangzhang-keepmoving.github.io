@@ -631,22 +631,22 @@
         .project-link{background:#1668b8;color:#fff}
         footer{background:#0f2c4d;color:#d6e6f5}
 
-        /* Publication cards in Updating */
-        .pub-list{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+        /* Publication list in Updating — compact, same style as blog home posts */
+        .pub-list{list-style:none;padding-left:0}
         .pub-card{
-            display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);
-            border-radius:12px;padding:16px;box-shadow:0 4px 14px rgba(15,44,77,.06);transition:transform .2s,box-shadow .2s
+            display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;padding:10px;
+            border:1px solid var(--line);border-radius:10px;background:#fff;
+            text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s
         }
-        .pub-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(15,44,77,.12)}
+        .pub-card:hover{transform:translateX(3px);box-shadow:0 5px 16px rgba(15,44,77,.10)}
         .pub-card img{
-            width:132px;height:92px;object-fit:contain;flex-shrink:0;background:#f7fbff;
-            border:1px solid var(--line);border-radius:8px;padding:5px
+            width:112px;height:63px;object-fit:cover;border-radius:7px;flex-shrink:0;border:1px solid var(--line)
         }
-        .pub-card .pub-body{min-width:0}
-        .pub-card .pub-title{font-size:.95rem;color:#0f2c4d;font-weight:650;line-height:1.4;margin-bottom:8px}
-        .pub-card .pub-meta{font-size:.82rem;color:#1668b8;margin-bottom:6px}
-        .pub-card .pub-note{font-size:.8rem;color:#6b7c8f;line-height:1.5}
-        @media(max-width:768px){.pub-list{grid-template-columns:1fr}}
+        .pub-card .pub-body{flex:1;min-width:0}
+        .pub-card .pub-title{font-size:.92rem;color:var(--secondary-color);font-weight:650;line-height:1.4;margin-bottom:5px}
+        .pub-card .pub-meta{font-size:.78rem;color:#1668b8;margin-bottom:5px}
+        .pub-card .pub-note{font-size:.82rem;color:#536579;line-height:1.5;margin:0}
+        @media(max-width:768px){.pub-card img{width:88px;height:50px}}
 
         /* Blog series sections (clean cards) */
         .blog-section{margin:0 0 44px}
@@ -759,29 +759,29 @@
                     <h3 style="color: var(--primary-color); margin-bottom: 20px;">Latest Updates</h3>
                     <div class="pub-list">
     <a class="pub-card" href="https://doi.org/10.1109/TIFS.2026.3714149" target="_blank" rel="noopener">
-      <img src="images/papers/safesteer_framework.png" alt="SafeSteer framework overview (paper Fig. 2)">
+      <img src="images/papers/safesteer_framework.png" alt="SafeSteer framework overview (paper Fig. 2)" loading="lazy">
       <div class="pub-body">
         <div class="pub-title">SafeSteer: Adaptive Subspace Steering for Efficient Jailbreak Defense in Vision-Language Models</div>
-        <div class="pub-meta">IEEE Transactions on Information Forensics and Security (TIFS), 2026 · DOI 10.1109/TIFS.2026.3714149</div>
-        <div class="pub-note">Adaptive subspace steering + a risk-aware Horn-Sensing Classifier for VLM jailbreak defense. Figure: SafeSteer overview (paper Fig. 2).</div>
+        <div class="pub-meta">IEEE TIFS, 2026 · DOI 10.1109/TIFS.2026.3714149</div>
+        <p class="pub-note">Adaptive subspace steering and a risk-aware Horn-Sensing Classifier for VLM jailbreak defense.</p>
       </div>
     </a>
     <a class="pub-card" href="https://doi.org/10.1109/ICCT67417.2025.11374091" target="_blank" rel="noopener">
-      <img src="images/papers/flow_architecture.png" alt="FLOW model architecture">
+      <img src="images/papers/flow_architecture.png" alt="FLOW model architecture" loading="lazy">
       <div class="pub-body">
         <div class="pub-title">FLOW: Federated Large Model for Wireless Traffic Prediction</div>
-        <div class="pub-meta">ICCT 2025 · IEEE 25th International Conference on Communication Technology</div>
-        <div class="pub-note">Federated LLM framework with LoRA local predictor for edge traffic forecasting. Figure: FLOW model architecture (paper Fig. 1).</div>
+        <div class="pub-meta">IEEE ICCT 2025 · DOI 10.1109/ICCT67417.2025.11374091</div>
+        <p class="pub-note">Federated LLM framework with a LoRA local predictor for edge traffic forecasting.</p>
       </div>
     </a>
-    <div class="pub-card">
-      <img src="images/papers/gnn_od_framework.svg" alt="STOD-Net framework (redrawn from paper Figure 2)">
+    <a class="pub-card" href="https://doi.org/10.1049/cit2.70021" target="_blank" rel="noopener">
+      <img src="images/papers/gnn_od_framework.jpg" alt="STOD-Net framework (paper Fig. 2)" loading="lazy">
       <div class="pub-body">
         <div class="pub-title">Graph Neural Networks Empowered Origin-Destination Learning for Urban Traffic Prediction</div>
-        <div class="pub-meta">CAAI Transactions on Intelligence Technology, 10(4): 1062–1076, 2025 · DOI 10.1049/cit2.70021</div>
-        <div class="pub-note">STOD-Net: dynamic OD graph + GNN, gated traffic features and joint spatiotemporal learning. Diagram redrawn from the paper's Figure 2.</div>
+        <div class="pub-meta">CAAI Transactions on Intelligence Technology, 10(4):1062–1076, 2025 · DOI 10.1049/cit2.70021</div>
+        <p class="pub-note">STOD-Net: dynamic OD graph + GNN with traffic feature learning and joint spatiotemporal modeling.</p>
       </div>
-    </div>
+    </a>
 </div>
 
                     <div style="margin-top: 40px;">
